@@ -22,5 +22,11 @@ service cloud.firestore {
       allow create: if true;
       allow read, update, delete: if false; // Solo accesible/modificable por Cloud Functions o Admin
     }
+
+    // Reportes diarios de progreso (la app solo crea; Functions los procesa)
+    match /daily_reports/{reportId} {
+      allow create: if true;
+      allow read, update, delete: if false; // Solo accesible/modificable por Cloud Functions o Admin
+    }
   }
 }

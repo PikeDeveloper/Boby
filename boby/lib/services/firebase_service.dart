@@ -2,6 +2,8 @@ import 'dart:io';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
+import '../firebase_options.dart';
 import '../models/child_stats.dart';
 import '../models/parent_info.dart';
 
@@ -15,8 +17,12 @@ class FirebaseService {
 
   Future<void> initialize() async {
     try {
-      // Para macOS o iOS, usamos las opciones directamente si el plist no está enlazado
-      if (Platform.isMacOS || Platform.isIOS) {
+      // Para web, usar las opciones de Firebase para boby-english
+      if (kIsWeb) {
+        await Firebase.initializeApp(
+          options: DefaultFirebaseOptions.web,
+        );
+      } else if (Platform.isMacOS || Platform.isIOS) {
         await Firebase.initializeApp(
           options: const FirebaseOptions(
             apiKey: 'AIzaSyBs_xKAKdBWmT6Tn0lDFT5AbW4oXKWCgvM',

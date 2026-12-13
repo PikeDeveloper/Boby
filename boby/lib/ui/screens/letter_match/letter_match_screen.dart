@@ -21,17 +21,25 @@ class LetterMatchScreen extends StatefulWidget {
 
 class _LetterMatchScreenState extends State<LetterMatchScreen> {
   static const List<String> _imagePaths = [
-    'assets/images/leters_game/avion.jpeg',
-    'assets/images/leters_game/casa.jpeg',
-    'assets/images/leters_game/dado.jpeg',
+    'assets/images/leters_game/arana.jpeg',
+    'assets/images/leters_game/buho.jpeg',
+    'assets/images/leters_game/caballo.jpeg',
+    'assets/images/leters_game/delfin.jpeg',
     'assets/images/leters_game/elefante.jpeg',
     'assets/images/leters_game/foca.jpeg',
+    'assets/images/leters_game/gato.jpeg',
     'assets/images/leters_game/hipopotamo.jpeg',
     'assets/images/leters_game/iguana.jpeg',
     'assets/images/leters_game/jiaraf.jpeg',
     'assets/images/leters_game/koala.jpeg',
     'assets/images/leters_game/leon.jpeg',
     'assets/images/leters_game/mono.jpeg',
+    'assets/images/leters_game/oso.jpeg',
+    'assets/images/leters_game/perro.jpeg',
+    'assets/images/leters_game/raton.jpeg',
+    'assets/images/leters_game/serpiente.jpeg',
+    'assets/images/leters_game/tortuga.jpeg',
+    'assets/images/leters_game/vaca.jpeg',
   ];
 
   static const int _cardsPerRound = 4;
@@ -134,6 +142,36 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
               return Column(
                 children: [
                   const Spacer(flex: 2),
+                  GestureDetector(
+                    onTap: _showLanguageMessage,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 6,
+                      ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF2ECC71),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: Colors.white, width: 2.5),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.25),
+                          blurRadius: 8,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                        child: const Text(
+                          'Spanish (español)',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: 8),
                   // Top: photo cards (drop targets)
                   _buildCardsRow(cardWidth, cardHeight, cardSpacing, isWide),
                   const Spacer(flex: 3),
@@ -247,6 +285,48 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
           ),
         );
       },
+    );
+  }
+
+  void _showLanguageMessage() {
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Container(
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.language_rounded,
+                size: 48,
+                color: Color(0xFF2ECC71),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Only Spanish for now.\nMore languages coming soon!',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 20),
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text(
+                  'OK',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
