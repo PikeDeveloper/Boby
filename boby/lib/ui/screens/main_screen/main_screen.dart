@@ -5,11 +5,14 @@ import 'package:boby/ui/screens/bonus_sreen/float_words/bonus_screen.dart';
 import 'package:boby/ui/screens/bonus_sreen/match_it/match_it.dart';
 import 'package:boby/ui/screens/bonus_sreen/to_be_bonus_screen/to_be_bonus_screen.dart';
 import 'package:boby/ui/screens/bonus_sreen/true_or_false_bonus/true_or_false.dart';
+import 'package:boby/ui/screens/color_match/color_match_screen.dart';
 import 'package:boby/ui/screens/drag_and_drop_screen/drag_and_drop_screen.dart';
+import 'package:boby/ui/screens/letter_match/letter_match_screen.dart';
 import 'package:boby/ui/screens/letters_soup/letters_soup.dart';
 import 'package:boby/ui/screens/main_screen/widgets/background.dart';
 import 'package:boby/ui/screens/drag_and_drop_screen/widgets/name_screen.dart';
 import 'package:boby/ui/screens/memory_screen/memory_screen.dart';
+import 'package:boby/ui/screens/number_match/number_match_screen.dart';
 import 'package:boby/ui/screens/scramble_word/scramble_screen.dart';
 import 'package:boby/ui/screens/tales_scrren/tales.dart';
 import 'package:boby/ui/screens/word_guess/word_guess_screen.dart';
@@ -34,6 +37,9 @@ class MainScreen extends StatelessWidget {
     ScrambleScreen(),
     SettingScreen(),
     NameScreen(),
+    const ColorMatchScreen(),
+    const NumberMatchScreen(),
+    const LetterMatchScreen(),
   ];
 
   @override

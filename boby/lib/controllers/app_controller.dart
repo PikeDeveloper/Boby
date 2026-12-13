@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:boby/services/storage_service.dart';
@@ -68,7 +68,7 @@ class AppController extends GetxController {
 
   Future<void> playMenuSound(String soundPath) async {
     try {
-      if (!Platform.isLinux) {
+      if (kIsWeb || !Platform.isLinux) {
         debugPrint('Loading menu sound: $soundPath');
         await _menuAudioPlayer.setAsset(soundPath);
         debugPrint('Playing menu sound...');
@@ -96,12 +96,14 @@ class AppController extends GetxController {
   // Play game sound effects
   Future<void> playGameSound(String soundPath) async {
     try {
-      if (Platform.isLinux) {
+      if (!kIsWeb && Platform.isLinux) {
         debugPrint('Audio disabled on Linux');
         return;
       }
 
-      await _gameAudioPlayer.stop();
+      try {
+        await _gameAudioPlayer.stop();
+      } catch (_) {}
       await _gameAudioPlayer.setAsset(soundPath);
       await _gameAudioPlayer.setVolume(1.0);
       await _gameAudioPlayer.play();

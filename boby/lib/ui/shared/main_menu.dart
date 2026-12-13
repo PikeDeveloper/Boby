@@ -60,6 +60,27 @@ class MainMenu extends StatelessWidget {
       "label": "Match Names",
       "badgeColor": const Color(0xFFE67E22),
     },
+    {
+      "name": "ColorMatch",
+      "route": "8",
+      "image": "assets/color_match_icon.png",
+      "label": "Colors",
+      "badgeColor": const Color(0xFF9B59B6),
+    },
+    {
+      "name": "NumberMatch",
+      "route": "9",
+      "image": "assets/number_match_icon.png",
+      "label": "Numbers",
+      "badgeColor": const Color(0xFF3498DB),
+    },
+    {
+      "name": "LetterMatch",
+      "route": "10",
+      "image": "assets/letter_match_icon.png",
+      "label": "Letters",
+      "badgeColor": const Color(0xFF2ECC71),
+    },
   ];
 
   @override
@@ -141,20 +162,28 @@ class MainMenu extends StatelessWidget {
                       ),
                     ],
                   ),
-                  child: SingleChildScrollView(
-                    physics: const NeverScrollableScrollPhysics(),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const SizedBox(height: 2),
-                          const WordMenu(),
-                          const SizedBox(height: 14),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [widgets[0], widgets[1]],
-                          ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Padding(
+                        padding: EdgeInsets.only(top: 16),
+                        child: WordMenu(),
+                      ),
+                      Expanded(
+                        child: SingleChildScrollView(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 8,
+                              horizontal: 16,
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceEvenly,
+                                  children: [widgets[0], widgets[1]],
+                                ),
                           const SizedBox(height: 10),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -165,12 +194,25 @@ class MainMenu extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                             children: [widgets[4], widgets[5]],
                           ),
-                          const SizedBox(height: 8),
-                        ],
+                          const SizedBox(height: 10),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [widgets[7], widgets[8]],
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [widgets[9]],
+                          ),
+                                const SizedBox(height: 8),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
+                      ],
                     ),
                   ),
-                ),
                 // Botón "X" de cierre rápido arriba a la derecha
                 Positioned(
                   top: -14,
