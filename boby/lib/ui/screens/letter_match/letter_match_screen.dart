@@ -9,8 +9,9 @@ import 'package:get/get.dart';
 class _LetterCard {
   final String imagePath;
   final String letter;
+  final String word;
 
-  const _LetterCard(this.imagePath, this.letter);
+  const _LetterCard(this.imagePath, this.letter, this.word);
 }
 
 class LetterMatchScreen extends StatefulWidget {
@@ -54,15 +55,15 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
   int? _wrongCardIndex;
   String? _currentLetter;
 
+  _LetterCard _buildCard(String path) {
+    final name = path.split('/').last.split('.').first;
+    return _LetterCard(path, name[0].toUpperCase(), name.toUpperCase());
+  }
+
   @override
   void initState() {
     super.initState();
-    _bag.addAll(
-      _imagePaths.map((path) {
-        final name = path.split('/').last.split('.').first;
-        return _LetterCard(path, name[0].toUpperCase());
-      }),
-    );
+    _bag.addAll(_imagePaths.map(_buildCard));
     _bag.shuffle(_random);
     _startRound();
   }
@@ -71,12 +72,7 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
     if (_bag.length < _cardsPerRound) {
       _bag
         ..clear()
-        ..addAll(
-          _imagePaths.map((path) {
-            final name = path.split('/').last.split('.').first;
-            return _LetterCard(path, name[0].toUpperCase());
-          }),
-        )
+        ..addAll(_imagePaths.map(_buildCard))
         ..shuffle(_random);
     }
     setState(() {
@@ -286,25 +282,57 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
               fit: StackFit.expand,
               children: [
                 Image.asset(card.imagePath, fit: BoxFit.cover),
-                if (isMatched)
-                  Container(
-                    color: Colors.green.withValues(alpha: 0.35),
-                    child: Center(
-                      child: ZoomIn(
-                        duration: const Duration(milliseconds: 400),
-                        child: const Icon(
-                          Icons.check_rounded,
-                          color: Colors.white,
-                          size: 48,
-                        ),
+                if (isMatched) ...[
+                  Center(
+                    child: ZoomIn(
+                      duration: const Duration(milliseconds: 400),
+                      child: const Icon(
+                        Icons.check_rounded,
+                        color: Colors.white,
+                        size: 48,
                       ),
                     ),
                   ),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: _buildWordStrip(card.word, width, height),
+                  ),
+                ],
               ],
             ),
           ),
         );
       },
+      ),
+    );
+  }
+
+  Widget _buildWordStrip(String word, double cardWidth, double cardHeight) {
+    final letters = word.split('');
+    // Letter PNGs are ~0.92 wide per unit of height. Size them so that
+    // 7 letters always fit within the card width, for every word.
+    final letterHeight = ((cardWidth - 24) / (7 * 0.95))
+        .clamp(12.0, cardHeight * 0.4)
+        .toDouble();
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Center(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final ch in letters)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 1),
+                child: Image.asset(
+                  'assets/letters_2/$ch.png',
+                  height: letterHeight,
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
