@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:animate_do/animate_do.dart';
 import 'package:boby/controllers/app_controller.dart';
 import 'package:boby/ui/screens/word_guess/widgets/celebration_image.dart';
 import 'package:flutter/material.dart';
@@ -50,6 +51,7 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
   final List<_LetterCard> _bag = [];
   List<_LetterCard> _roundCards = [];
   final Set<int> _matchedCards = {};
+  int? _wrongCardIndex;
   String? _currentLetter;
 
   @override
@@ -83,6 +85,7 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
         (_) => _bag.removeLast(),
       );
       _matchedCards.clear();
+      _wrongCardIndex = null;
       _pickNextLetter();
     });
   }
@@ -233,14 +236,24 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
   Widget _buildCardTarget(int index, double width, double height) {
     final card = _roundCards[index];
     final isMatched = _matchedCards.contains(index);
+    final isWrong = _wrongCardIndex == index;
 
-    return DragTarget<String>(
+    return ElasticIn(
+      delay: Duration(milliseconds: index * 120),
+      duration: const Duration(milliseconds: 600),
+      child: DragTarget<String>(
       onWillAcceptWithDetails: (_) => true,
       onAcceptWithDetails: (details) {
         if (details.data == card.letter) {
           _onCardAccepted(index);
         } else {
           app.playGameSound("assets/sounds/wrong-answer-fail.wav");
+          setState(() => _wrongCardIndex = index);
+          Future.delayed(const Duration(milliseconds: 400), () {
+            if (mounted && _wrongCardIndex == index) {
+              setState(() => _wrongCardIndex = null);
+            }
+          });
         }
       },
       builder: (context, candidateData, rejectedData) {
@@ -252,8 +265,12 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: isMatched ? Colors.green : Colors.white,
-              width: isHovering || isMatched ? 5 : 3,
+              color: isWrong
+                  ? Colors.red
+                  : isMatched
+                  ? Colors.green
+                  : Colors.white,
+              width: isWrong ? 6 : (isHovering || isMatched ? 5 : 3),
             ),
             boxShadow: [
               BoxShadow(
@@ -272,11 +289,14 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
                 if (isMatched)
                   Container(
                     color: Colors.green.withValues(alpha: 0.35),
-                    child: const Center(
-                      child: Icon(
-                        Icons.check_rounded,
-                        color: Colors.white,
-                        size: 48,
+                    child: Center(
+                      child: ZoomIn(
+                        duration: const Duration(milliseconds: 400),
+                        child: const Icon(
+                          Icons.check_rounded,
+                          color: Colors.white,
+                          size: 48,
+                        ),
                       ),
                     ),
                   ),
@@ -285,6 +305,7 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
           ),
         );
       },
+      ),
     );
   }
 
@@ -333,10 +354,13 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
   Widget _buildLetterArea(double letterSize) {
     if (_currentLetter == null) return const SizedBox.shrink();
     return Center(
-      child: Draggable<String>(
+      child: ElasticIn(
+        key: ValueKey(_currentLetter),
+        duration: const Duration(milliseconds: 500),
+        child: Draggable<String>(
         data: _currentLetter!,
         feedback: Image.asset(
-          'assets/letters/${_currentLetter!}.png',
+          'assets/letters_2/${_currentLetter!}.png',
           width: letterSize * 1.15,
           height: letterSize * 1.15,
         ),
@@ -345,13 +369,14 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
           child: _buildLetterImage(letterSize),
         ),
         child: _buildLetterImage(letterSize),
+        ),
       ),
     );
   }
 
   Widget _buildLetterImage(double size) {
     return Image.asset(
-      'assets/letters/${_currentLetter!}.png',
+      'assets/letters_2/${_currentLetter!}.png',
       width: size,
       height: size,
     );
