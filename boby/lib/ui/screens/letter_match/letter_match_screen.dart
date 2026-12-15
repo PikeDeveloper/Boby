@@ -258,16 +258,27 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
           duration: const Duration(milliseconds: 200),
           width: width,
           height: height,
+          padding: EdgeInsets.all(
+            isWrong ? 6 : (isHovering || isMatched ? 5 : 4),
+          ),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: isWrong
-                  ? Colors.red
-                  : isMatched
-                  ? Colors.green
-                  : Colors.white,
-              width: isWrong ? 6 : (isHovering || isMatched ? 5 : 3),
-            ),
+            color: isWrong
+                ? Colors.red
+                : isMatched
+                ? Colors.green
+                : null,
+            gradient: (isWrong || isMatched)
+                ? null
+                : const LinearGradient(
+                    colors: [
+                      Color(0xFF2196F3),
+                      Color(0xFFF44336),
+                      Color(0xFF2196F3),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.15),
