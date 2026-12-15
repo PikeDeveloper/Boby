@@ -23,14 +23,14 @@ class LetterMatchScreen extends StatefulWidget {
 
 class _LetterMatchScreenState extends State<LetterMatchScreen> {
   static const List<String> _imagePaths = [
-    'assets/images/leters_game/arana.jpeg',
+    'assets/images/leters_game/abeja.jpeg',
     'assets/images/leters_game/buho.jpeg',
     'assets/images/leters_game/caballo.jpeg',
     'assets/images/leters_game/delfin.jpeg',
     'assets/images/leters_game/elefante.jpeg',
     'assets/images/leters_game/foca.jpeg',
     'assets/images/leters_game/gato.jpeg',
-    'assets/images/leters_game/hipopotamo.jpeg',
+    'assets/images/leters_game/hormiga.jpeg',
     'assets/images/leters_game/iguana.jpeg',
     'assets/images/leters_game/jiaraf.jpeg',
     'assets/images/leters_game/koala.jpeg',
@@ -39,9 +39,10 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
     'assets/images/leters_game/oso.jpeg',
     'assets/images/leters_game/perro.jpeg',
     'assets/images/leters_game/raton.jpeg',
-    'assets/images/leters_game/serpiente.jpeg',
+    'assets/images/leters_game/sapo.jpeg',
     'assets/images/leters_game/tortuga.jpeg',
     'assets/images/leters_game/vaca.jpeg',
+    'assets/images/leters_game/zebra.jpeg',
   ];
 
   static const int _cardsPerRound = 4;
