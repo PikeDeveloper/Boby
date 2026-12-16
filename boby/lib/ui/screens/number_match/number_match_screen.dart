@@ -18,12 +18,36 @@ class _NumberMatchScreenState extends State<NumberMatchScreen> {
   static const int _optionsPerRound = 2;
   static const Color _circleColor = Colors.blue;
 
+  static const List<String> _animals = [
+    'assets/images/leters_game/abeja.png',
+    'assets/images/leters_game/buho.png',
+    'assets/images/leters_game/caballo.png',
+    'assets/images/leters_game/delfin.png',
+    'assets/images/leters_game/elefante.png',
+    'assets/images/leters_game/foca.png',
+    'assets/images/leters_game/gato.png',
+    'assets/images/leters_game/hormiga.png',
+    'assets/images/leters_game/iguana.png',
+    'assets/images/leters_game/jiaraf.png',
+    'assets/images/leters_game/koala.png',
+    'assets/images/leters_game/leon.png',
+    'assets/images/leters_game/mono.png',
+    'assets/images/leters_game/oso.png',
+    'assets/images/leters_game/perro.png',
+    'assets/images/leters_game/raton.png',
+    'assets/images/leters_game/sapo.png',
+    'assets/images/leters_game/tortuga.png',
+    'assets/images/leters_game/vaca.png',
+    'assets/images/leters_game/zebra.png',
+  ];
+
   final AppController app = Get.find<AppController>();
   final Random _random = Random();
 
   final List<int> _bag = [];
   List<int> _roundNumbers = [];
   List<int> _roundGroups = [];
+  List<String> _roundAnimals = [];
   final Set<int> _matchedNumbers = {};
   int? _wrongNumber;
 
@@ -48,6 +72,10 @@ class _NumberMatchScreenState extends State<NumberMatchScreen> {
         (_) => _bag.removeLast(),
       )..sort();
       _roundGroups = List<int>.from(_roundNumbers)..shuffle(_random);
+      _roundAnimals = List.generate(
+        _optionsPerRound,
+        (_) => _animals[_random.nextInt(_animals.length)],
+      );
       _matchedNumbers.clear();
     });
   }
@@ -214,27 +242,35 @@ class _NumberMatchScreenState extends State<NumberMatchScreen> {
             ElasticIn(
               delay: Duration(milliseconds: 300 + i * 150),
               duration: const Duration(milliseconds: 600),
-              child: _buildDraggableGroup(_roundGroups[i], groupSize),
+              child: _buildDraggableGroup(
+                _roundGroups[i],
+                groupSize,
+                _roundAnimals[i],
+              ),
             ),
       ],
     );
   }
 
-  Widget _buildDraggableGroup(int count, double groupSize) {
+  Widget _buildDraggableGroup(
+    int count,
+    double groupSize,
+    String animal,
+  ) {
     return Draggable<int>(
       data: count,
-      feedback: _buildGroup(count, groupSize),
+      feedback: _buildGroup(count, groupSize, animal),
       childWhenDragging: Opacity(
         opacity: 0.3,
-        child: _buildGroup(count, groupSize),
+        child: _buildGroup(count, groupSize, animal),
       ),
-      child: _buildGroup(count, groupSize),
+      child: _buildGroup(count, groupSize, animal),
     );
   }
 
-  Widget _buildGroup(int count, double groupSize) {
+  Widget _buildGroup(int count, double groupSize, String animal) {
     final cell = groupSize / 3;
-    final pip = cell * 0.62;
+    final animalSize = cell * 0.85;
     final pips = _pipLayouts[count] ?? _pipLayouts[9]!;
 
     return Container(
@@ -258,9 +294,14 @@ class _NumberMatchScreenState extends State<NumberMatchScreen> {
           children: [
             for (final pos in pips)
               Positioned(
-                left: (pos % 3) * cell + (cell - pip) / 2,
-                top: (pos ~/ 3) * cell + (cell - pip) / 2,
-                child: _buildPip(pip),
+                left: (pos % 3) * cell + (cell - animalSize) / 2,
+                top: (pos ~/ 3) * cell + (cell - animalSize) / 2,
+                child: Image.asset(
+                  animal,
+                  width: animalSize,
+                  height: animalSize,
+                  fit: BoxFit.contain,
+                ),
               ),
           ],
         ),
@@ -268,22 +309,4 @@ class _NumberMatchScreenState extends State<NumberMatchScreen> {
     );
   }
 
-  Widget _buildPip(double size) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: _circleColor,
-        shape: BoxShape.circle,
-        border: Border.all(color: Colors.white, width: 2.5),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
-            blurRadius: 5,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-    );
-  }
 }
