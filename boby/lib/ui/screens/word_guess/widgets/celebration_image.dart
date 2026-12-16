@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:confetti/confetti.dart';
-import 'dart:math';
 
 class CelebrationImage extends StatefulWidget {
   const CelebrationImage({super.key});
@@ -11,6 +10,16 @@ class CelebrationImage extends StatefulWidget {
 
 class _CelebrationImageState extends State<CelebrationImage> {
   late ConfettiController _confettiController;
+
+  static const List<Color> _colors = [
+    Colors.red,
+    Colors.blue,
+    Colors.green,
+    Colors.yellow,
+    Colors.orange,
+    Colors.purple,
+    Colors.pink,
+  ];
 
   @override
   void initState() {
@@ -31,64 +40,28 @@ class _CelebrationImageState extends State<CelebrationImage> {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        // Confetti from top-left
+        // Confetti from top-left, angled down-right
         Align(
           alignment: Alignment.topLeft,
           child: ConfettiWidget(
             confettiController: _confettiController,
-            blastDirection: pi / 2, // down
-            emissionFrequency: 0.01,
-            numberOfParticles: 7,
+            blastDirection: 1.1,
+            emissionFrequency: 0.12,
+            numberOfParticles: 5,
             gravity: 0.3,
-            colors: const [
-              Colors.red,
-              Colors.blue,
-              Colors.green,
-              Colors.yellow,
-              Colors.orange,
-              Colors.purple,
-              Colors.pink,
-            ],
+            colors: _colors,
           ),
         ),
-        // Confetti from top-center
-        Align(
-          alignment: Alignment.topCenter,
-          child: ConfettiWidget(
-            confettiController: _confettiController,
-            blastDirection: pi / 2, // down
-            emissionFrequency: 0.01,
-            numberOfParticles: 7,
-            gravity: 0.3,
-            colors: const [
-              Colors.red,
-              Colors.blue,
-              Colors.green,
-              Colors.yellow,
-              Colors.orange,
-              Colors.purple,
-              Colors.pink,
-            ],
-          ),
-        ),
-        // Confetti from top-right
+        // Confetti from top-right, angled down-left
         Align(
           alignment: Alignment.topRight,
           child: ConfettiWidget(
             confettiController: _confettiController,
-            blastDirection: pi / 2, // down
-            emissionFrequency: 0.01,
-            numberOfParticles: 7,
+            blastDirection: 2.0,
+            emissionFrequency: 0.12,
+            numberOfParticles: 5,
             gravity: 0.3,
-            colors: const [
-              Colors.red,
-              Colors.blue,
-              Colors.green,
-              Colors.yellow,
-              Colors.orange,
-              Colors.purple,
-              Colors.pink,
-            ],
+            colors: _colors,
           ),
         ),
       ],
