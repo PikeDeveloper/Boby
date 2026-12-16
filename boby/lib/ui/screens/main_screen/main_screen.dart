@@ -127,6 +127,19 @@ class MainScreen extends StatelessWidget {
           text: "Arrange the words to make a sentence.",
           audioPath: "assets/explanation/arrange_the_words.mp3",
         );
+      case 8:
+        return Explanation(
+          text:
+              "Drag the primary color circles to make each secondary color.",
+        );
+      case 9:
+        return Explanation(
+          text: "Drag the groups of dots onto the matching numbers.",
+        );
+      case 10:
+        return Explanation(
+          text: "Drag each letter onto the matching animal.",
+        );
 
       default:
         return SizedBox();

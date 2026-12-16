@@ -5,9 +5,9 @@ import 'package:just_audio/just_audio.dart';
 
 class Explanation extends StatelessWidget {
   final String text;
-  final String audioPath;
+  final String? audioPath;
 
-  const Explanation({super.key, required this.text, required this.audioPath});
+  const Explanation({super.key, required this.text, this.audioPath});
 
   @override
   Widget build(BuildContext context) {
@@ -27,9 +27,9 @@ class Explanation extends StatelessWidget {
 
 class _ExplanationDialog extends StatefulWidget {
   final String text;
-  final String audioPath;
+  final String? audioPath;
 
-  const _ExplanationDialog({required this.text, required this.audioPath});
+  const _ExplanationDialog({required this.text, this.audioPath});
 
   @override
   State<_ExplanationDialog> createState() => _ExplanationDialogState();
@@ -56,11 +56,12 @@ class _ExplanationDialogState extends State<_ExplanationDialog> {
   }
 
   Future<void> _initAudio() async {
+    if (widget.audioPath == null) return;
     try {
-      if (widget.audioPath.startsWith('http')) {
-        await _player.setUrl(widget.audioPath);
+      if (widget.audioPath!.startsWith('http')) {
+        await _player.setUrl(widget.audioPath!);
       } else {
-        await _player.setAsset(widget.audioPath);
+        await _player.setAsset(widget.audioPath!);
       }
       await _player.play();
     } catch (e) {
@@ -117,8 +118,9 @@ class _ExplanationDialogState extends State<_ExplanationDialog> {
               const SizedBox(height: 25),
 
               // Audio Player Control
-              Center(
-                child: GestureDetector(
+              if (widget.audioPath != null)
+                Center(
+                  child: GestureDetector(
                   onTap: () async {
                     if (_isPlaying) {
                       await _player.pause();
