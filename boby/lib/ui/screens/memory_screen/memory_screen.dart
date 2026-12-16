@@ -34,7 +34,8 @@ class _MemoryScreenState extends State<MemoryScreen>
   late ConfettiController _confettiController;
   int _targetPairs = 0;
   int _rows = 3;
-  int _cols = 3;
+  int _cols = 2;
+  bool _isInitialPeek = false;
 
   @override
   void initState() {
@@ -142,6 +143,29 @@ class _MemoryScreenState extends State<MemoryScreen>
     moves = 0;
     pairsFound = 0;
     isGameWon = false;
+
+    // Peek inicial: mostrar todas las cartas por medio segundo
+    setState(() {
+      _isInitialPeek = true;
+      for (int i = 0; i < cards.length; i++) {
+        if (cards[i].name != "Empty") {
+          cards[i] = cards[i].copyWith(isFlipped: true);
+        }
+      }
+    });
+
+    Future.delayed(const Duration(milliseconds: 1000), () {
+      if (mounted) {
+        setState(() {
+          _isInitialPeek = false;
+          for (int i = 0; i < cards.length; i++) {
+            if (cards[i].name != "Empty") {
+              cards[i] = cards[i].copyWith(isFlipped: false);
+            }
+          }
+        });
+      }
+    });
   }
 
   final List<Map<String, String>> assets = [
@@ -369,7 +393,9 @@ class _MemoryScreenState extends State<MemoryScreen>
   Widget _buildCard(int index) {
     final card = cards[index];
     final isFlipped =
-        flippedCards.contains(index) || matchedCards.contains(index);
+        _isInitialPeek && card.name != "Empty"
+            ? true
+            : (flippedCards.contains(index) || matchedCards.contains(index));
     final isMatched = matchedCards.contains(index);
 
     if (card.name == "Empty") {

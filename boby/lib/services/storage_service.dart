@@ -24,7 +24,7 @@ class StorageService extends GetxService {
   static const String _kMathOpSub = 'math_op_sub';
   static const String _kMathOpMul = 'math_op_mul';
   static const String _kMathOpDiv = 'math_op_div';
-  static const String _kMemoryGrid = 'memory_grid'; // values: '3x3', '3x4'
+  static const String _kMemoryGrid = 'memory_grid'; // values: '3x2', '3x3', '3x4'
   static const String _kScrambleLevel =
       'scramble_level'; // values: 'easy', 'medium', 'hard'
 
@@ -39,7 +39,7 @@ class StorageService extends GetxService {
       if (_box.get(_kMathOpSub) == null) _kMathOpSub: false,
       if (_box.get(_kMathOpMul) == null) _kMathOpMul: false,
       if (_box.get(_kMathOpDiv) == null) _kMathOpDiv: false,
-      if (_box.get(_kMemoryGrid) == null) _kMemoryGrid: '3x3',
+      if (_box.get(_kMemoryGrid) == null) _kMemoryGrid: '3x2',
       if (_box.get(_kScrambleLevel) == null) _kScrambleLevel: 'easy',
     });
 
@@ -232,7 +232,7 @@ class StorageService extends GetxService {
   bool getMathOpDiv() => (_box.get(_kMathOpDiv) as bool?) ?? false;
   Future<void> setMathOpDiv(bool v) => _box.put(_kMathOpDiv, v);
 
-  String getMemoryGrid() => (_box.get(_kMemoryGrid) as String?) ?? '3x3';
+  String getMemoryGrid() => (_box.get(_kMemoryGrid) as String?) ?? '3x2';
   Future<void> setMemoryGrid(String value) => _box.put(_kMemoryGrid, value);
 
   String getScrambleLevel() =>

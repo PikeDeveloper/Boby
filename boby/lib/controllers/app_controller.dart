@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -15,7 +16,7 @@ class AppController extends GetxController {
   var cardSelected = "".obs;
   var bonusScreen = 7.obs;
   var gameSelected = "DragAndDrop".obs;
-  var menuOpen = false.obs;
+  var menuOpen = true.obs;
   var celebrationVisible = false.obs; // controls celebration overlay visibility
   var isTrainingMode = false.obs;
   
@@ -38,14 +39,26 @@ class AppController extends GetxController {
   var enableObjects = true.obs; // figures from Constants.assets
 
   //------------Audio Players------------------------------
-  final AudioPlayer _menuAudioPlayer = AudioPlayer();
-  final AudioPlayer _gameAudioPlayer = AudioPlayer();
+  final Map<String, AudioPlayer> _audioPlayers = {};
+  final Map<String, Future<void>> _audioLoads = {};
 
   // Sound paths
   final String winSound = "assets/sounds/winner-game.wav";
   final String bubblePopSound = "assets/sounds/bubble-pop.wav";
   final String gameBonusSound = "assets/sounds/game-bonus.wav";
   final String gameOverSound = "assets/sounds/game-over-trombone.wav";
+
+  static const List<String> _soundsToPreload = [
+    "assets/sounds/transition.wav",
+    "assets/sounds/winner-game.wav",
+    "assets/sounds/bubble-pop.wav",
+    "assets/sounds/game-bonus.wav",
+    "assets/sounds/game-over-trombone.wav",
+    "assets/sounds/wrong-answer-fail.wav",
+    "assets/sounds/retro-game-over.wav",
+    "assets/sounds/arcade-game.wav",
+    "assets/sounds/ballon_pop.wav",
+  ];
 
   @override
   void onInit() {
@@ -57,30 +70,71 @@ class AppController extends GetxController {
     }
     // Cargar scramble level persistido
     scrableLevel.value = StorageService.instance.getScrambleLevel();
+    // Preload sounds in background so playback is instant
+    if (!(!kIsWeb && Platform.isLinux)) {
+      for (final path in _soundsToPreload) {
+        unawaited(_ensureSoundLoaded(path));
+      }
+    }
   }
 
   @override
   void onClose() {
-    _menuAudioPlayer.dispose();
-    _gameAudioPlayer.dispose();
+    for (final player in _audioPlayers.values) {
+      player.dispose();
+    }
+    _audioPlayers.clear();
     super.onClose();
   }
 
-  Future<void> playMenuSound(String soundPath) async {
+  final Set<String> _loadedSounds = {};
+
+  Future<void> _ensureSoundLoaded(String soundPath) {
+    final player = _audioPlayers.putIfAbsent(soundPath, AudioPlayer.new);
+    if (_loadedSounds.contains(soundPath)) return Future.value();
+    return _audioLoads.putIfAbsent(
+      soundPath,
+      () => player
+          .setAsset(soundPath)
+          .then((_) {
+            _loadedSounds.add(soundPath);
+            _audioLoads.remove(soundPath);
+          })
+          .catchError((Object e) {
+            _audioLoads.remove(soundPath);
+            throw e;
+          }),
+    );
+  }
+
+  Future<void> _playSound(String soundPath, {String label = 'sound'}) async {
     try {
-      if (kIsWeb || !Platform.isLinux) {
-        debugPrint('Loading menu sound: $soundPath');
-        await _menuAudioPlayer.setAsset(soundPath);
-        debugPrint('Playing menu sound...');
-        await _menuAudioPlayer.play();
-        debugPrint('Menu sound started playing');
-      } else {
+      if (!kIsWeb && Platform.isLinux) {
         debugPrint('Audio disabled on Linux');
+        return;
       }
+      await _ensureSoundLoaded(soundPath);
+      final player = _audioPlayers[soundPath]!;
+      if (player.playing) {
+        await player.seek(Duration.zero);
+      }
+      await player.play();
     } catch (e) {
-      debugPrint('Error playing menu sound: $e');
+      debugPrint('Error playing $label: $e');
+      // Retry: reload the sound and try again
+      try {
+        _loadedSounds.remove(soundPath);
+        await _ensureSoundLoaded(soundPath);
+        final player = _audioPlayers[soundPath]!;
+        await player.play();
+      } catch (retryError) {
+        debugPrint('Retry failed for $label: $retryError');
+      }
     }
   }
+
+  Future<void> playMenuSound(String soundPath) =>
+      _playSound(soundPath, label: 'menu sound');
 
   Future<void> showCelebration({
     Duration duration = const Duration(seconds: 1),
@@ -94,23 +148,8 @@ class AppController extends GetxController {
   }
 
   // Play game sound effects
-  Future<void> playGameSound(String soundPath) async {
-    try {
-      if (!kIsWeb && Platform.isLinux) {
-        debugPrint('Audio disabled on Linux');
-        return;
-      }
-
-      try {
-        await _gameAudioPlayer.stop();
-      } catch (_) {}
-      await _gameAudioPlayer.setAsset(soundPath);
-      await _gameAudioPlayer.setVolume(1.0);
-      await _gameAudioPlayer.play();
-    } catch (e) {
-      debugPrint('Error playing game sound: $e');
-    }
-  }
+  Future<void> playGameSound(String soundPath) =>
+      _playSound(soundPath, label: 'game sound');
 
   // Play card tap sound
   Future<void> playCardTap(String soundPath) async {

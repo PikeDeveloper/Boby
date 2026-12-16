@@ -134,7 +134,7 @@ class MainScreen extends StatelessWidget {
         );
       case 9:
         return Explanation(
-          text: "Drag the groups of dots onto the matching numbers.",
+          text: "Drag the group of animals onto the matching number.",
         );
       case 10:
         return Explanation(

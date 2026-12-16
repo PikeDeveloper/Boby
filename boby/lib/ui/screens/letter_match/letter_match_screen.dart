@@ -118,6 +118,7 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
   @override
   Widget build(BuildContext context) {
     return Stack(
+      alignment: Alignment.center,
       children: [
         Obx(
           () => app.celebrationVisible.value

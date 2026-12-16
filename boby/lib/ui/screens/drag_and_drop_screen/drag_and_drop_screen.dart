@@ -294,6 +294,7 @@ class _ListCardSoundsState extends State<ListCardSounds> {
     bool isWide = isLandscape || istablet;
 
     return Stack(
+      alignment: Alignment.center,
       children: [
         Obx(
           () => app.celebrationVisible.value

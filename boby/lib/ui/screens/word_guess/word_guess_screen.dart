@@ -220,6 +220,7 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
     return SafeArea(
       child: Stack(
         fit: StackFit.expand,
+        alignment: Alignment.center,
         children: [
           celebrationOverlay,
           SingleChildScrollView(

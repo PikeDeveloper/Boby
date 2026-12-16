@@ -114,6 +114,7 @@ class _ColorMatchScreenState extends State<ColorMatchScreen> {
   @override
   Widget build(BuildContext context) {
     return Stack(
+      alignment: Alignment.center,
       children: [
         Obx(
           () => app.celebrationVisible.value

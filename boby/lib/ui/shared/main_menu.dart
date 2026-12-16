@@ -96,7 +96,8 @@ class MainMenu extends StatelessWidget {
 
     // Adapt card size to available height to avoid overflow
     double availableHeight = screenSize.height * 0.85;
-    double cardSize = ((availableHeight - 200) / 3 * 0.6).clamp(60.0, minSide * 0.27);
+    double maxCardSize = minSide * 0.27;
+    double cardSize = ((availableHeight - 200) / 3 * 0.6).clamp(40.0, maxCardSize.clamp(40.0, 200.0));
 
     List<Widget> widgets = [];
     for (var option in options) {

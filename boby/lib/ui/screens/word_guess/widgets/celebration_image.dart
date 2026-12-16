@@ -25,7 +25,7 @@ class _CelebrationImageState extends State<CelebrationImage> {
   void initState() {
     super.initState();
     _confettiController = ConfettiController(
-      duration: const Duration(seconds: 3),
+      duration: const Duration(milliseconds: 1500),
     );
     _confettiController.play();
   }
@@ -46,8 +46,8 @@ class _CelebrationImageState extends State<CelebrationImage> {
           child: ConfettiWidget(
             confettiController: _confettiController,
             blastDirection: 1.1,
-            emissionFrequency: 0.12,
-            numberOfParticles: 5,
+            emissionFrequency: 0.08,
+            numberOfParticles: 4,
             gravity: 0.3,
             colors: _colors,
           ),
@@ -58,8 +58,8 @@ class _CelebrationImageState extends State<CelebrationImage> {
           child: ConfettiWidget(
             confettiController: _confettiController,
             blastDirection: 2.0,
-            emissionFrequency: 0.12,
-            numberOfParticles: 5,
+            emissionFrequency: 0.08,
+            numberOfParticles: 4,
             gravity: 0.3,
             colors: _colors,
           ),

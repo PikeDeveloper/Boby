@@ -15,7 +15,6 @@ class NumberMatchScreen extends StatefulWidget {
 
 class _NumberMatchScreenState extends State<NumberMatchScreen> {
   static const int _maxNumber = 9;
-  static const int _optionsPerRound = 2;
   static const Color _circleColor = Colors.blue;
 
   static const List<String> _animals = [
@@ -44,7 +43,6 @@ class _NumberMatchScreenState extends State<NumberMatchScreen> {
   final AppController app = Get.find<AppController>();
   final Random _random = Random();
 
-  final List<int> _bag = [];
   List<int> _roundNumbers = [];
   List<int> _roundGroups = [];
   List<String> _roundAnimals = [];
@@ -54,28 +52,20 @@ class _NumberMatchScreenState extends State<NumberMatchScreen> {
   @override
   void initState() {
     super.initState();
-    _bag.addAll(List.generate(_maxNumber, (i) => i + 1));
-    _bag.shuffle(_random);
     _startRound();
   }
 
   void _startRound() {
-    if (_bag.length < _optionsPerRound) {
-      _bag
-        ..clear()
-        ..addAll(List.generate(_maxNumber, (i) => i + 1))
-        ..shuffle(_random);
-    }
     setState(() {
-      _roundNumbers = List.generate(
-        _optionsPerRound,
-        (_) => _bag.removeLast(),
-      )..sort();
-      _roundGroups = List<int>.from(_roundNumbers)..shuffle(_random);
-      _roundAnimals = List.generate(
-        _optionsPerRound,
-        (_) => _animals[_random.nextInt(_animals.length)],
-      );
+      // One animal group per round; its count is the correct answer
+      final count = _random.nextInt(_maxNumber) + 1;
+      int distractor;
+      do {
+        distractor = _random.nextInt(_maxNumber) + 1;
+      } while (distractor == count);
+      _roundNumbers = [count, distractor]..shuffle(_random);
+      _roundGroups = [count];
+      _roundAnimals = [_animals[_random.nextInt(_animals.length)]];
       _matchedNumbers.clear();
     });
   }
@@ -86,7 +76,7 @@ class _NumberMatchScreenState extends State<NumberMatchScreen> {
     });
     await app.playBubblePop();
 
-    if (_matchedNumbers.length == _optionsPerRound) {
+    if (_matchedNumbers.isNotEmpty) {
       _onRoundComplete();
     }
   }
@@ -102,6 +92,7 @@ class _NumberMatchScreenState extends State<NumberMatchScreen> {
   @override
   Widget build(BuildContext context) {
     return Stack(
+      alignment: Alignment.center,
       children: [
         Obx(
           () => app.celebrationVisible.value
