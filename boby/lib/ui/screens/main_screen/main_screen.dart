@@ -14,6 +14,7 @@ import 'package:boby/ui/screens/drag_and_drop_screen/widgets/name_screen.dart';
 import 'package:boby/ui/screens/memory_screen/memory_screen.dart';
 import 'package:boby/ui/screens/number_match/number_match_screen.dart';
 import 'package:boby/ui/screens/scramble_word/scramble_screen.dart';
+import 'package:boby/ui/screens/shadow/shadow_screen.dart';
 import 'package:boby/ui/screens/tales_scrren/tales.dart';
 import 'package:boby/ui/screens/word_guess/word_guess_screen.dart';
 import 'package:boby/ui/shared/explanation.dart';
@@ -40,6 +41,7 @@ class MainScreen extends StatelessWidget {
     const ColorMatchScreen(),
     const NumberMatchScreen(),
     const LetterMatchScreen(),
+    const ShadowScreen(),
   ];
 
   @override
@@ -139,6 +141,10 @@ class MainScreen extends StatelessWidget {
       case 10:
         return Explanation(
           text: "Drag each letter onto the matching animal.",
+        );
+      case 11:
+        return Explanation(
+          text: "Drag the colored image onto its matching shadow.",
         );
 
       default:

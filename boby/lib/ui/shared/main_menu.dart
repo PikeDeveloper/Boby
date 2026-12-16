@@ -81,6 +81,13 @@ class MainMenu extends StatelessWidget {
       "label": "Letters",
       "badgeColor": const Color(0xFF2ECC71),
     },
+    {
+      "name": "Shadow",
+      "route": "11",
+      "image": "assets/images/leters_game/perro_shadow.png",
+      "label": "Shadow",
+      "badgeColor": const Color(0xFF34495E),
+    },
   ];
 
   @override
@@ -203,7 +210,7 @@ class MainMenu extends StatelessWidget {
                           const SizedBox(height: 10),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [widgets[9]],
+                            children: [widgets[9], widgets[10]],
                           ),
                                 const SizedBox(height: 8),
                               ],
