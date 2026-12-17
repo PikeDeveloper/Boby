@@ -256,64 +256,67 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
       },
       builder: (context, candidateData, rejectedData) {
         final isHovering = candidateData.contains(card.letter);
-        return AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          width: width,
-          height: height,
-          padding: EdgeInsets.all(
-            isWrong ? 6 : (isHovering || isMatched ? 5 : 4),
-          ),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            color: isWrong
-                ? Colors.red
-                : isMatched
-                ? Colors.green
-                : null,
-            gradient: (isWrong || isMatched)
-                ? null
-                : const LinearGradient(
-                    colors: [
-                      Color(0xFF2196F3),
-                      Color(0xFFF44336),
-                      Color(0xFF2196F3),
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.15),
-                blurRadius: 8,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Image.asset(card.imagePath, fit: BoxFit.cover),
-                if (isMatched) ...[
-                  Center(
-                    child: ZoomIn(
-                      duration: const Duration(milliseconds: 400),
-                      child: const Icon(
-                        Icons.check_rounded,
-                        color: Colors.white,
-                        size: 48,
+        return _MatchHop(
+          animate: isMatched,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            width: width,
+            height: height,
+            padding: EdgeInsets.all(
+              isWrong ? 6 : (isHovering || isMatched ? 5 : 4),
+            ),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              color: isWrong
+                  ? Colors.red
+                  : isMatched
+                  ? Colors.green
+                  : null,
+              gradient: (isWrong || isMatched)
+                  ? null
+                  : const LinearGradient(
+                      colors: [
+                        Color(0xFF2196F3),
+                        Color(0xFFF44336),
+                        Color(0xFF2196F3),
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.15),
+                  blurRadius: 8,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.asset(card.imagePath, fit: BoxFit.cover),
+                  if (isMatched) ...[
+                    Center(
+                      child: ZoomIn(
+                        duration: const Duration(milliseconds: 400),
+                        child: const Icon(
+                          Icons.check_rounded,
+                          color: Colors.white,
+                          size: 48,
+                        ),
                       ),
                     ),
-                  ),
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    child: _buildWordStrip(card.word, width, height),
-                  ),
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: _buildWordStrip(card.word, width, height),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         );
@@ -420,6 +423,44 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
       'assets/letters_2/${_currentLetter!}.png',
       width: size,
       height: size,
+    );
+  }
+}
+
+class _MatchHop extends StatelessWidget {
+  final bool animate;
+  final Widget child;
+
+  const _MatchHop({required this.animate, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    if (!animate) return child;
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: 0.0, end: 1.0),
+      duration: const Duration(milliseconds: 460),
+      curve: Curves.linear,
+      builder: (context, t, child) {
+        final double dy;
+        final double scale;
+        if (t <= 0.65) {
+          final arc = sin((t / 0.65) * pi);
+          dy = -14.0 * arc;
+          scale = 1.0 + 0.05 * arc;
+        } else {
+          final settle = sin(((t - 0.65) / 0.35) * pi);
+          dy = -4.0 * settle;
+          scale = 1.0 + 0.015 * settle;
+        }
+        return Transform.translate(
+          offset: Offset(0, dy),
+          child: Transform.scale(
+            scale: scale,
+            child: child,
+          ),
+        );
+      },
+      child: child,
     );
   }
 }

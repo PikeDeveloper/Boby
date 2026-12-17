@@ -51,6 +51,7 @@ class _ParentSetupScreenState extends State<ParentSetupScreen> {
       );
       
       // Guardar información del padre
+      await firebaseService.ensureInitialized();
       await firebaseService.saveParentInfo(parentInfo);
       
       // Crear información del niño

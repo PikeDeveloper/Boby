@@ -247,15 +247,20 @@ class _MemoryScreenState extends State<MemoryScreen>
 
         // Verificar si el juego terminó
         if (pairsFound == _targetPairs) {
-          // Reproducir música de victoria
-          final appController = Get.find<AppController>();
-          appController.playMenuSound(soundPathWinner);
+          // Esperar 1 segundo antes de la celebración
+          Future.delayed(const Duration(milliseconds: 1000), () {
+            if (mounted) {
+              // Reproducir música de victoria
+              final appController = Get.find<AppController>();
+              appController.playMenuSound(soundPathWinner);
 
-          // Mostrar pantalla de victoria
-          setState(() {
-            isGameWon = true;
+              // Mostrar pantalla de victoria
+              setState(() {
+                isGameWon = true;
+              });
+              _confettiController.play();
+            }
           });
-          _confettiController.play();
         }
       } else {
         // No coinciden, voltear de vuelta después de un delay

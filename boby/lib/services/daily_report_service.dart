@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
+import 'package:boby/services/firebase_service.dart';
 import 'package:boby/services/storage_service.dart';
 
 class DailyReportService {
@@ -147,6 +148,7 @@ class DailyReportService {
       }
 
       // 6. Write report to Firestore daily_reports collection
+      await FirebaseService().ensureInitialized();
       await FirebaseFirestore.instance.collection('daily_reports').add({
         'parentEmail': parentEmail,
         'childName': cleanChildName,

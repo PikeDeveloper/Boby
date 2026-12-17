@@ -155,6 +155,14 @@ class _ShadowScreenState extends State<ShadowScreen> {
       },
       builder: (context, candidateData, rejectedData) {
         final isHovering = candidateData.contains(_targetImage);
+        final animalImage = Center(
+          child: Image.asset(
+            _shadowImages[index],
+            width: size * 0.8,
+            height: size * 0.8,
+            fit: BoxFit.contain,
+          ),
+        );
         return AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           width: size,
@@ -163,7 +171,11 @@ class _ShadowScreenState extends State<ShadowScreen> {
             color: isMatched ? Colors.white : Colors.grey.shade200,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: isWrong ? Colors.red : Colors.grey.shade400,
+              color: isWrong
+                  ? Colors.red
+                  : isMatched
+                  ? Colors.green
+                  : Colors.grey.shade400,
               width: isWrong ? 6 : (isHovering || isMatched ? 5 : 2),
             ),
             boxShadow: [
@@ -175,25 +187,30 @@ class _ShadowScreenState extends State<ShadowScreen> {
             ],
           ),
           child: isMatched
-              ? ZoomIn(
-                  duration: const Duration(milliseconds: 400),
-                  child: const Icon(
-                    Icons.check_rounded,
-                    color: Colors.green,
-                    size: 48,
-                  ),
+              ? Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    animalImage,
+                    Positioned(
+                      top: 4,
+                      right: 4,
+                      child: ZoomIn(
+                        duration: const Duration(milliseconds: 300),
+                        child: const Icon(
+                          Icons.check_circle_rounded,
+                          color: Colors.green,
+                          size: 24,
+                        ),
+                      ),
+                    ),
+                  ],
                 )
               : ColorFiltered(
                   colorFilter: const ColorFilter.mode(
                     Colors.grey,
                     BlendMode.srcIn,
                   ),
-                  child: Image.asset(
-                    _shadowImages[index],
-                    width: size * 0.8,
-                    height: size * 0.8,
-                    fit: BoxFit.contain,
-                  ),
+                  child: animalImage,
                 ),
         );
       },

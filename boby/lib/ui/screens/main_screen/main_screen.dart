@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:boby/controllers/app_controller.dart';
 
 import 'package:boby/ui/screens/bonus_sreen/complete_sentence/complete_sentence.dart';
@@ -24,38 +26,99 @@ import '../../shared/main_menu.dart';
 
 import '../setting_screen/setting_sacreen.dart';
 
-class MainScreen extends StatelessWidget {
+class MainScreen extends StatefulWidget {
   static const String route = '/main_screen';
 
-  MainScreen({super.key});
+  const MainScreen({super.key});
 
-  final List<Widget> screens = [
-    ListCardSounds(),
-    MemoryScreen(),
-    LettersSoup(),
-    TalesScreen(),
-    WordGuessScreen(),
-    ScrambleScreen(),
-    SettingScreen(),
-    NameScreen(),
-    const ColorMatchScreen(),
-    const NumberMatchScreen(),
-    const LetterMatchScreen(),
-    const ShadowScreen(),
-  ];
+  @override
+  State<MainScreen> createState() => _MainScreenState();
+}
+
+class _MainScreenState extends State<MainScreen> {
+  late final AppController appController;
+  bool _allowBackgroundGame = false;
+  Timer? _deferGameTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    appController = Get.isRegistered<AppController>()
+        ? Get.find<AppController>()
+        : Get.put<AppController>(AppController());
+
+    if (!appController.menuOpen.value) {
+      _allowBackgroundGame = true;
+    } else {
+      // Let MainMenu render & animate first before mounting the hidden game behind it
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _deferGameTimer = Timer(const Duration(milliseconds: 450), () {
+          if (mounted && !_allowBackgroundGame) {
+            setState(() {
+              _allowBackgroundGame = true;
+            });
+          }
+        });
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _deferGameTimer?.cancel();
+    super.dispose();
+  }
+
+  Widget _buildScreen(int index) {
+    switch (index) {
+      case 0:
+        return ListCardSounds();
+      case 1:
+        return MemoryScreen();
+      case 2:
+        return LettersSoup();
+      case 3:
+        return TalesScreen();
+      case 4:
+        return const WordGuessScreen();
+      case 5:
+        return ScrambleScreen();
+      case 6:
+        return SettingScreen();
+      case 7:
+        return NameScreen();
+      case 8:
+        return const ColorMatchScreen();
+      case 9:
+        return const NumberMatchScreen();
+      case 10:
+        return const LetterMatchScreen();
+      case 11:
+        return const ShadowScreen();
+      default:
+        return const WordGuessScreen();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final appController = Get.put<AppController>(AppController());
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final appBarIconCache = (48 * dpr).round().clamp(48, 160);
+    final logoCacheWidth = (80 * dpr).round().clamp(80, 240);
+
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          iconSize: 24,
           onPressed: () {
             appController.menuOpen.value = false;
             appController.currentPage.value = 6;
           },
-          icon: Image.asset("assets/settings_icon.png", width: 24, height: 24),
+          icon: Image.asset(
+            "assets/settings_icon.png",
+            cacheWidth: appBarIconCache,
+            cacheHeight: appBarIconCache,
+            gaplessPlayback: true,
+          ),
         ),
         actions: [
           Obx(
@@ -66,27 +129,45 @@ class MainScreen extends StatelessWidget {
           ),
           Obx(() => getExplanationButton(appController.currentPage.value)),
           IconButton(
-            iconSize: 24,
             onPressed: () {
               appController.menuOpen.value = !appController.menuOpen.value;
             },
-            icon: Image.asset("assets/icon_burger.png", width: 24, height: 24),
+            icon: Image.asset(
+              "assets/icon_burger.png",
+              cacheWidth: appBarIconCache,
+              cacheHeight: appBarIconCache,
+              gaplessPlayback: true,
+            ),
           ),
         ],
-        title: Image.asset("assets/boby_app_logo.png", width: 80),
+        title: Image.asset(
+          "assets/boby_app_logo.png",
+          width: 80,
+          cacheWidth: logoCacheWidth,
+          gaplessPlayback: true,
+        ),
         centerTitle: true,
         backgroundColor: const Color.fromARGB(222, 113, 178, 235),
       ),
-      body: Obx(
-        () => SafeArea(
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Background(),
-              screens[appController.currentPage.value],
-              appController.menuOpen.value ? MainMenu() : SizedBox(),
-            ],
-          ),
+      body: SafeArea(
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            const Background(),
+            Obx(() {
+              final menuIsOpen = appController.menuOpen.value;
+              final currentPage = appController.currentPage.value;
+              if (menuIsOpen && !_allowBackgroundGame) {
+                return const SizedBox.shrink();
+              }
+              return _buildScreen(currentPage);
+            }),
+            Obx(
+              () => appController.menuOpen.value
+                  ? const MainMenu()
+                  : const SizedBox.shrink(),
+            ),
+          ],
         ),
       ),
     );

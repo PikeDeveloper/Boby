@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:boby/controllers/app_controller.dart';
 import 'package:boby/ui/screens/main_screen/main_screen.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -12,25 +15,29 @@ import 'utils/routes.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-
-  // Initialize Firebase (try-catch to handle when not configured yet)
-  try {
-    await FirebaseService().initialize();
-    print('Firebase initialized successfully');
-  } catch (e) {
-    print('Firebase initialization failed: $e');
-    print('This is expected if Firebase is not properly configured');
+  if (!kIsWeb) {
+    unawaited(
+      SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]),
+    );
   }
 
-  // Initialize services
+  // Initialize local storage before first frame so persisted UI settings are ready
   await Get.putAsync<StorageService>(() => StorageService.init());
   Get.put(AppController());
 
-  // Check and send daily progress report to parent (non-blocking)
-  DailyReportService.checkAndSendDailyReport();
-
   runApp(const MainApp());
+
+  // Defer Firebase init and daily report until after the first frame renders
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    unawaited(
+      FirebaseService()
+          .initialize()
+          .then((_) => DailyReportService.checkAndSendDailyReport())
+          .catchError((Object e) {
+            debugPrint('Firebase initialization skipped/failed: $e');
+          }),
+    );
+  });
 }
 
 class MainApp extends StatelessWidget {

@@ -9,6 +9,8 @@ class WordMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final decodeSize = (letterSize * dpr).round().clamp(36, 144);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
       decoration: BoxDecoration(
@@ -31,14 +33,17 @@ class WordMenu extends StatelessWidget {
           const SizedBox(width: 6),
           for (int i = 0; i < letters.length; i++)
             BounceInDown(
-              delay: Duration(milliseconds: 100 * i),
-              duration: const Duration(milliseconds: 600),
+              delay: Duration(milliseconds: 45 * i),
+              duration: const Duration(milliseconds: 350),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2),
                 child: Image.asset(
                   "assets/letters_2/${letters[i]}.png",
                   width: letterSize,
                   height: letterSize,
+                  cacheWidth: decodeSize,
+                  cacheHeight: decodeSize,
+                  gaplessPlayback: true,
                 ),
               ),
             ),

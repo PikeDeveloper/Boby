@@ -6,88 +6,87 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class MainMenu extends StatelessWidget {
-  MainMenu({super.key});
+  const MainMenu({super.key});
 
-  final String soundPath = "assets/sounds/transition.wav";
+  static const String soundPath = "assets/sounds/transition.wav";
 
-  final List<Map<String, dynamic>> options = [
+  static const List<Map<String, dynamic>> options = [
     {
       "name": "DragAndDrop",
       "route": "0",
       "image": "assets/sounds_icon.png",
       "label": "Drag & Drop",
-      "badgeColor": const Color(0xFF8E44AD),
+      "badgeColor": Color(0xFF8E44AD),
     },
     {
       "name": "Memory",
       "route": "1",
       "image": "assets/memory_icon.png",
       "label": "Memory",
-      "badgeColor": const Color(0xFF1ABC9C),
+      "badgeColor": Color(0xFF1ABC9C),
     },
     {
       "name": "Letters Soup",
       "route": "2",
       "image": "assets/letters_soup_icon.png",
       "label": "Word Search",
-      "badgeColor": const Color(0xFF2ECC71),
+      "badgeColor": Color(0xFF2ECC71),
     },
     {
       "name": "Tales",
       "route": "3",
       "image": "assets/tales_icon.png",
       "label": "Tales",
-      "badgeColor": const Color(0xFFFF9F43),
+      "badgeColor": Color(0xFFFF9F43),
     },
     {
       "name": "Word Guess",
       "route": "4",
       "image": "assets/word_guess_icon.png",
       "label": "Word Guess",
-      "badgeColor": const Color(0xFFFF5252),
+      "badgeColor": Color(0xFFFF5252),
     },
     {
       "name": "ScrambleWord",
       "route": "5",
       "image": "assets/scramble_icon.png",
       "label": "Word Scramble",
-      "badgeColor": const Color(0xFF3498DB),
+      "badgeColor": Color(0xFF3498DB),
     },
     {
       "name": "Names",
       "route": "6",
       "image": "assets/match_it_icon.png",
       "label": "Match Names",
-      "badgeColor": const Color(0xFFE67E22),
+      "badgeColor": Color(0xFFE67E22),
     },
     {
       "name": "ColorMatch",
       "route": "8",
       "image": "assets/color_match_icon.png",
       "label": "Colors",
-      "badgeColor": const Color(0xFF9B59B6),
+      "badgeColor": Color(0xFF9B59B6),
     },
     {
       "name": "NumberMatch",
       "route": "9",
       "image": "assets/number_match_icon.png",
       "label": "Numbers",
-      "badgeColor": const Color(0xFF3498DB),
+      "badgeColor": Color(0xFF3498DB),
     },
     {
       "name": "LetterMatch",
       "route": "10",
       "image": "assets/letter_match_icon.png",
       "label": "Letters",
-      "badgeColor": const Color(0xFF2ECC71),
+      "badgeColor": Color(0xFF2ECC71),
     },
     {
       "name": "Shadow",
       "route": "11",
-      "image": "assets/images/leters_game/perro.png",
+      "image": "assets/shadow_icon.png",
       "label": "Shadow",
-      "badgeColor": const Color(0xFF34495E),
-      "useGrayscale": true,
+      "badgeColor": Color(0xFF34495E),
     },
   ];
 
@@ -142,21 +141,22 @@ class MainMenu extends StatelessWidget {
         ),
         Center(
           child: ZoomIn(
-            duration: const Duration(milliseconds: 320),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                // Contenedor principal con doble marco tridimensional
-                Container(
-                  width: minSide * 0.88,
-                  constraints: BoxConstraints(
-                    maxHeight: screenSize.height * 0.88,
-                  ),
-                  decoration: BoxDecoration(
-                    image: const DecorationImage(
-                      image: AssetImage("assets/backgrounds/soft.jpg"),
-                      fit: BoxFit.cover,
+            duration: const Duration(milliseconds: 220),
+            child: RepaintBoundary(
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  // Contenedor principal con doble marco tridimensional
+                  Container(
+                    width: minSide * 0.88,
+                    constraints: BoxConstraints(
+                      maxHeight: screenSize.height * 0.88,
                     ),
+                    decoration: BoxDecoration(
+                      image: const DecorationImage(
+                        image: AssetImage("assets/backgrounds/soft.jpg"),
+                        fit: BoxFit.cover,
+                      ),
                     borderRadius: BorderRadius.circular(32),
                     border: Border.all(color: const Color(0xFF4CD964), width: 6.5),
                     boxShadow: [
@@ -249,15 +249,16 @@ class MainMenu extends StatelessWidget {
                           ),
                         ],
                       ),
-                      child: const Icon(
-                        Icons.close_rounded,
-                        color: Colors.white,
-                        size: 24,
-                      ),
+                    child: const Icon(
+                      Icons.close_rounded,
+                      color: Colors.white,
+                      size: 24,
                     ),
                   ),
                 ),
-              ],
+              ),
+            ],
+              ),
             ),
           ),
         ),
@@ -314,6 +315,15 @@ class _BouncyMenuButtonState extends State<BouncyMenuButton>
   @override
   Widget build(BuildContext context) {
     final scale = 1.0 - _controller.value;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final decodeSize = (widget.size * dpr).round().clamp(48, 320);
+    final imageWidget = Image.asset(
+      widget.imagePath,
+      fit: BoxFit.cover,
+      cacheWidth: decodeSize,
+      cacheHeight: decodeSize,
+      gaplessPlayback: true,
+    );
     return GestureDetector(
       onTapDown: (_) => _controller.forward(),
       onTapUp: (_) {
@@ -348,9 +358,9 @@ class _BouncyMenuButtonState extends State<BouncyMenuButton>
                           Colors.grey,
                           BlendMode.saturation,
                         ),
-                        child: Image.asset(widget.imagePath, fit: BoxFit.cover),
+                        child: imageWidget,
                       )
-                    : Image.asset(widget.imagePath, fit: BoxFit.cover),
+                    : imageWidget,
               ),
             ),
             const SizedBox(height: 7),

@@ -8,6 +8,10 @@ class Background extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final appController = Get.find<AppController>();
+    final media = MediaQuery.of(context);
+    final decodeWidth = (media.size.width * media.devicePixelRatio)
+        .round()
+        .clamp(320, 1280);
     return Obx(
       () => SizedBox(
         width: double.infinity,
@@ -17,6 +21,8 @@ class Background extends StatelessWidget {
               ? "assets/backgrounds/grass.jpg"
               : appController.backGroundImage.value,
           fit: BoxFit.cover,
+          cacheWidth: decodeWidth,
+          gaplessPlayback: true,
         ),
       ),
     );

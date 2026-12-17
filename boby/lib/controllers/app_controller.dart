@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:boby/services/storage_service.dart';
@@ -48,10 +49,11 @@ class AppController extends GetxController {
   final String gameBonusSound = "assets/sounds/game-bonus.wav";
   final String gameOverSound = "assets/sounds/game-over-trombone.wav";
 
+  static const String _menuTransitionSound = "assets/sounds/transition.wav";
+
   static const List<String> _soundsToPreload = [
-    "assets/sounds/transition.wav",
-    "assets/sounds/winner-game.wav",
     "assets/sounds/bubble-pop.wav",
+    "assets/sounds/winner-game.wav",
     "assets/sounds/game-bonus.wav",
     "assets/sounds/game-over-trombone.wav",
     "assets/sounds/wrong-answer-fail.wav",
@@ -59,6 +61,8 @@ class AppController extends GetxController {
     "assets/sounds/arcade-game.wav",
     "assets/sounds/ballon_pop.wav",
   ];
+
+  bool _soundsPreloadStarted = false;
 
   @override
   void onInit() {
@@ -70,10 +74,33 @@ class AppController extends GetxController {
     }
     // Cargar scramble level persistido
     scrableLevel.value = StorageService.instance.getScrambleLevel();
-    // Preload sounds in background so playback is instant
+    // Defer audio preloading until after first frame so menu images load first
     if (!(!kIsWeb && Platform.isLinux)) {
-      for (final path in _soundsToPreload) {
-        unawaited(_ensureSoundLoaded(path));
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        unawaited(_preloadSoundsGradually());
+      });
+    }
+  }
+
+  Future<void> _preloadSoundsGradually() async {
+    if (_soundsPreloadStarted) return;
+    _soundsPreloadStarted = true;
+    // Wait briefly so initial menu textures finish decoding/downloading first
+    await Future.delayed(const Duration(milliseconds: 800));
+    if (isClosed) return;
+    try {
+      await _ensureSoundLoaded(_menuTransitionSound);
+    } catch (e) {
+      debugPrint('Error preloading menu sound: $e');
+    }
+    // Preload remaining game sounds sequentially so they don't saturate web bandwidth
+    for (final path in _soundsToPreload) {
+      if (isClosed) return;
+      await Future.delayed(const Duration(milliseconds: 250));
+      try {
+        await _ensureSoundLoaded(path);
+      } catch (e) {
+        debugPrint('Error preloading $path: $e');
       }
     }
   }
