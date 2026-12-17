@@ -130,12 +130,13 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         _correctOption = chosenName;
         _wrongOption = null;
       });
+      final completedRound = _roundNumber;
       await app.playBubblePop();
       app.playWinSound();
       app.celebrationVisible.value = true;
       await Future.delayed(const Duration(milliseconds: 1500));
-      app.celebrationVisible.value = false;
-      if (mounted) {
+      if (mounted && _roundNumber == completedRound) {
+        app.celebrationVisible.value = false;
         _startRound();
       }
     } else {
@@ -147,6 +148,12 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
         }
       });
     }
+  }
+
+  void _goToNextAnimal() {
+    app.playMenuSound("assets/sounds/bubble-pop.wav");
+    app.celebrationVisible.value = false;
+    _startRound();
   }
 
   @override
@@ -164,7 +171,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
             builder: (context, constraints) {
               final maxW = constraints.maxWidth;
               final maxH = constraints.maxHeight;
-              final cardSize = min(maxW * 0.86, maxH * 0.56).clamp(180.0, 380.0);
+              final cardSize = min(maxW * 0.86, maxH * 0.50).clamp(170.0, 360.0);
               final brushRadius = (cardSize * 0.055).clamp(12.0, 20.0);
               final buttonWidth = ((maxW - 48) / 2).clamp(120.0, 210.0);
 
@@ -315,7 +322,39 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
                       ),
                     ),
                   ),
-                  const Spacer(flex: 2),
+                  const SizedBox(height: 12),
+                  // Next arrow button below the animal card
+                  GestureDetector(
+                    onTap: _goToNextAnimal,
+                    child: Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFFE3F4FE), Color(0xFFCBE9FC)],
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                        ),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: const Color(0xFF81C7EC),
+                          width: 2.5,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.1),
+                            blurRadius: 6,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: const Icon(
+                        Icons.arrow_forward_rounded,
+                        color: Color(0xFF21648A),
+                        size: 28,
+                      ),
+                    ),
+                  ),
+                  const Spacer(flex: 1),
                   // Two pastel answer buttons
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,

@@ -13,14 +13,6 @@ class _ColorItem {
   const _ColorItem(this.name, this.color);
 }
 
-class _SecondaryColor {
-  final String name;
-  final Color color;
-  final List<String> primaries;
-
-  const _SecondaryColor(this.name, this.color, this.primaries);
-}
-
 class ColorMatchScreen extends StatefulWidget {
   const ColorMatchScreen({super.key});
 
@@ -29,23 +21,16 @@ class ColorMatchScreen extends StatefulWidget {
 }
 
 class _ColorMatchScreenState extends State<ColorMatchScreen> {
-  static const List<_ColorItem> _primaries = [
-    _ColorItem('Yellow', Colors.yellow),
-    _ColorItem('Blue', Colors.blue),
+  static const List<_ColorItem> _allColors = [
     _ColorItem('Red', Colors.red),
-  ];
-
-  static const List<_SecondaryColor> _allRecipes = [
-    _SecondaryColor('Orange', Colors.orange, ['Yellow', 'Red']),
-    _SecondaryColor('Green', Colors.green, ['Blue', 'Yellow']),
-    _SecondaryColor('Purple', Colors.purple, ['Blue', 'Red']),
-    _SecondaryColor('Lime', Color(0xFFAFD54F), ['Yellow', 'Yellow', 'Blue']),
-    _SecondaryColor('Brown', Color(0xFF795548), ['Red', 'Blue', 'Yellow']),
-    _SecondaryColor(
-      'Light Blue',
-      Color(0xFF4FC3F7),
-      ['Blue', 'Blue', 'Yellow'],
-    ),
+    _ColorItem('Blue', Colors.blue),
+    _ColorItem('Yellow', Colors.yellow),
+    _ColorItem('Green', Colors.green),
+    _ColorItem('Orange', Colors.orange),
+    _ColorItem('Purple', Colors.purple),
+    _ColorItem('Pink', Color(0xFFFF80AB)),
+    _ColorItem('Brown', Color(0xFF795548)),
+    _ColorItem('Light Blue', Color(0xFF4FC3F7)),
   ];
 
   static const int _boxesPerRound = 3;
@@ -53,8 +38,10 @@ class _ColorMatchScreenState extends State<ColorMatchScreen> {
   final AppController app = Get.find<AppController>();
 
   final Random _random = Random();
-  late List<_SecondaryColor> _recipes;
-  late List<List<String>> _added;
+  late List<_ColorItem> _roundColors;
+  late List<_ColorItem> _circleColors;
+  final Set<String> _matchedColors = {};
+  int? _wrongBoxIndex;
   bool _won = false;
 
   @override
@@ -65,39 +52,28 @@ class _ColorMatchScreenState extends State<ColorMatchScreen> {
 
   void _resetGame() {
     setState(() {
-      _recipes = List<_SecondaryColor>.from(_allRecipes)
-        ..shuffle(_random);
-      _recipes = _recipes.take(_boxesPerRound).toList();
-      _added = List.generate(_boxesPerRound, (_) => <String>[]);
+      final pool = List<_ColorItem>.from(_allColors)..shuffle(_random);
+      _roundColors = pool.take(_boxesPerRound).toList();
+      _circleColors = List<_ColorItem>.from(_roundColors)..shuffle(_random);
+      _matchedColors.clear();
+      _wrongBoxIndex = null;
       _won = false;
     });
   }
 
   bool _isBoxComplete(int index) =>
-      _added[index].length == _recipes[index].primaries.length;
-
-  int _countOf(int index, String name) =>
-      _added[index].where((p) => p == name).length;
-
-  int _neededCount(int index, String name) =>
-      _recipes[index].primaries.where((p) => p == name).length;
+      _matchedColors.contains(_roundColors[index].name);
 
   void _onBoxAccepted(int boxIndex, _ColorItem item) async {
-    final wasComplete = _isBoxComplete(boxIndex);
+    if (_isBoxComplete(boxIndex)) return;
     setState(() {
-      _added[boxIndex].add(item.name);
+      _matchedColors.add(item.name);
+      _wrongBoxIndex = null;
     });
     await app.playBubblePop();
 
-    if (!wasComplete && _isBoxComplete(boxIndex)) {
-      var allDone = true;
-      for (var i = 0; i < _recipes.length; i++) {
-        if (!_isBoxComplete(i)) {
-          allDone = false;
-          break;
-        }
-      }
-      if (allDone) _onWin();
+    if (_matchedColors.length == _roundColors.length) {
+      _onWin();
     }
   }
 
@@ -131,7 +107,7 @@ class _ColorMatchScreenState extends State<ColorMatchScreen> {
               final circleSize = min(
                 boxSize * 0.65,
                 (constraints.maxHeight * 0.35 - 20) / 3,
-              ).clamp(44.0, 90.0).toDouble();
+              ).clamp(48.0, 96.0).toDouble();
 
               return Column(
                 children: [
@@ -159,44 +135,45 @@ class _ColorMatchScreenState extends State<ColorMatchScreen> {
       spacing: 20,
       runSpacing: 20,
       children: [
-        for (int i = 0; i < _recipes.length; i++)
+        for (int i = 0; i < _roundColors.length; i++)
           _buildBoxTarget(i, boxSize),
       ],
     );
   }
 
   Widget _buildBoxTarget(int index, double size) {
-    final color = _recipes[index];
+    final item = _roundColors[index];
     final complete = _isBoxComplete(index);
-    final needed = color.primaries;
-    final added = _added[index];
+    final isWrong = _wrongBoxIndex == index;
 
     return DragTarget<_ColorItem>(
-      onWillAcceptWithDetails: (_) => true,
+      onWillAcceptWithDetails: (_) => !complete,
       onAcceptWithDetails: (details) {
-        final name = details.data.name;
-        if (_countOf(index, name) < _neededCount(index, name)) {
+        if (details.data.name == item.name) {
           _onBoxAccepted(index, details.data);
         } else {
           app.playGameSound("assets/sounds/wrong-answer-fail.wav");
+          setState(() => _wrongBoxIndex = index);
+          Future.delayed(const Duration(milliseconds: 400), () {
+            if (mounted && _wrongBoxIndex == index) {
+              setState(() => _wrongBoxIndex = null);
+            }
+          });
         }
       },
       builder: (context, candidateData, rejectedData) {
-        final isHovering = candidateData.any(
-          (item) =>
-              item != null &&
-              _countOf(index, item.name) < _neededCount(index, item.name),
-        );
+        final isHovering =
+            !complete && candidateData.any((c) => c?.name == item.name);
         return AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           width: size,
           height: size,
           decoration: BoxDecoration(
-            color: color.color,
+            color: item.color,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: Colors.white,
-              width: isHovering || complete ? 6 : 3,
+              color: isWrong ? Colors.red.shade900 : Colors.white,
+              width: isWrong || isHovering || complete ? 6 : 3,
             ),
             boxShadow: [
               BoxShadow(
@@ -209,41 +186,23 @@ class _ColorMatchScreenState extends State<ColorMatchScreen> {
           child: Stack(
             children: [
               Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      color.name,
-                      style: TextStyle(
-                        fontSize: size * 0.15,
-                        fontWeight: FontWeight.bold,
-                        color: color.color.computeLuminance() > 0.5
-                            ? Colors.black87
-                            : Colors.white,
-                        shadows: const [
-                          Shadow(
-                            color: Colors.black26,
-                            blurRadius: 4,
-                            offset: Offset(1, 1),
-                          ),
-                        ],
+                child: Text(
+                  item.name,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: size * 0.17,
+                    fontWeight: FontWeight.bold,
+                    color: item.color.computeLuminance() > 0.5
+                        ? Colors.black87
+                        : Colors.white,
+                    shadows: const [
+                      Shadow(
+                        color: Colors.black26,
+                        blurRadius: 4,
+                        offset: Offset(1, 1),
                       ),
-                    ),
-                    SizedBox(height: size * 0.05),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        for (int i = 0; i < needed.length; i++)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 3),
-                            child: _buildPrimaryDot(
-                              i < added.length ? added[i] : null,
-                              size * 0.15,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
               if (complete)
@@ -253,17 +212,17 @@ class _ColorMatchScreenState extends State<ColorMatchScreen> {
                   child: ZoomIn(
                     duration: const Duration(milliseconds: 400),
                     child: Container(
-                    width: size * 0.3,
-                    height: size * 0.3,
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.check_rounded,
-                      color: Colors.green,
-                      size: 28,
-                    ),
+                      width: size * 0.3,
+                      height: size * 0.3,
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.check_rounded,
+                        color: Colors.green,
+                        size: 28,
+                      ),
                     ),
                   ),
                 ),
@@ -274,29 +233,16 @@ class _ColorMatchScreenState extends State<ColorMatchScreen> {
     );
   }
 
-  Widget _buildPrimaryDot(String? name, double size) {
-    final primary = name == null
-        ? null
-        : _primaries.firstWhere((p) => p.name == name);
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: primary?.color ?? Colors.white.withValues(alpha: 0.35),
-        shape: BoxShape.circle,
-        border: Border.all(color: Colors.white, width: 2.5),
-      ),
-    );
-  }
-
   Widget _buildCirclesRow(double circleSize) {
     return Wrap(
       alignment: WrapAlignment.center,
       spacing: 30,
       runSpacing: 20,
       children: [
-        for (final circle in _primaries)
-          _buildDraggableCircle(circle, circleSize),
+        for (final circle in _circleColors)
+          _matchedColors.contains(circle.name)
+              ? SizedBox(width: circleSize, height: circleSize)
+              : _buildDraggableCircle(circle, circleSize),
       ],
     );
   }

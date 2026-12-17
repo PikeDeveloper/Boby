@@ -211,7 +211,7 @@ class _MainScreenState extends State<MainScreen> {
       case 8:
         return Explanation(
           text:
-              "Drag the primary color circles to make each secondary color.",
+              "Drag each colored circle onto the matching colored box.",
         );
       case 9:
         return Explanation(
