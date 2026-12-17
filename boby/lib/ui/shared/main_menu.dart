@@ -84,9 +84,10 @@ class MainMenu extends StatelessWidget {
     {
       "name": "Shadow",
       "route": "11",
-      "image": "assets/images/leters_game/perro_shadow.png",
+      "image": "assets/images/leters_game/perro.png",
       "label": "Shadow",
       "badgeColor": const Color(0xFF34495E),
+      "useGrayscale": true,
     },
   ];
 
@@ -114,6 +115,7 @@ class MainMenu extends StatelessWidget {
           imagePath: option["image"] as String,
           label: option["label"] as String,
           badgeColor: option["badgeColor"] as Color,
+          useGrayscale: option["useGrayscale"] as bool? ?? false,
           onTap: () {
             appController.playMenuSound(soundPath);
             appController.menuOpen.value = false;
@@ -270,6 +272,7 @@ class BouncyMenuButton extends StatefulWidget {
   final String label;
   final Color badgeColor;
   final double size;
+  final bool useGrayscale;
 
   const BouncyMenuButton({
     super.key,
@@ -278,6 +281,7 @@ class BouncyMenuButton extends StatefulWidget {
     required this.label,
     required this.badgeColor,
     required this.size,
+    this.useGrayscale = false,
   });
 
   @override
@@ -338,7 +342,15 @@ class _BouncyMenuButtonState extends State<BouncyMenuButton>
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(21),
-                child: Image.asset(widget.imagePath, fit: BoxFit.cover),
+                child: widget.useGrayscale
+                    ? ColorFiltered(
+                        colorFilter: const ColorFilter.mode(
+                          Colors.grey,
+                          BlendMode.saturation,
+                        ),
+                        child: Image.asset(widget.imagePath, fit: BoxFit.cover),
+                      )
+                    : Image.asset(widget.imagePath, fit: BoxFit.cover),
               ),
             ),
             const SizedBox(height: 7),

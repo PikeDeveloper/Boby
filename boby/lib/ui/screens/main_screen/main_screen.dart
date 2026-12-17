@@ -49,36 +49,31 @@ class MainScreen extends StatelessWidget {
     final appController = Get.put<AppController>(AppController());
     return Scaffold(
       appBar: AppBar(
-        leadingWidth: 120,
-        leading: Row(
-          children: [
-            IconButton(
-              onPressed: () {
-                appController.menuOpen.value = false;
-                appController.currentPage.value = 6;
-              },
-              icon: Image.asset("assets/settings_icon.png"),
-            ),
-
-            Obx(
-              () => getBonusButton(
-                appController.bonusScreen.value,
-                appController.currentPage.value,
-              ),
-            ),
-          ],
+        leading: IconButton(
+          iconSize: 24,
+          onPressed: () {
+            appController.menuOpen.value = false;
+            appController.currentPage.value = 6;
+          },
+          icon: Image.asset("assets/settings_icon.png", width: 24, height: 24),
         ),
         actions: [
+          Obx(
+            () => getBonusButton(
+              appController.bonusScreen.value,
+              appController.currentPage.value,
+            ),
+          ),
           Obx(() => getExplanationButton(appController.currentPage.value)),
-
           IconButton(
+            iconSize: 24,
             onPressed: () {
               appController.menuOpen.value = !appController.menuOpen.value;
             },
-            icon: Image.asset("assets/icon_burger.png"),
+            icon: Image.asset("assets/icon_burger.png", width: 24, height: 24),
           ),
         ],
-        title: Image.asset("assets/boby_app_logo.png", width: 100),
+        title: Image.asset("assets/boby_app_logo.png", width: 80),
         centerTitle: true,
         backgroundColor: const Color.fromARGB(222, 113, 178, 235),
       ),
