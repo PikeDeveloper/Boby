@@ -2,6 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:dotted_border/dotted_border.dart'
     show DottedBorder, RoundedRectDottedBorderOptions;
 
+class _PastelBadgeStyle {
+  final Color top;
+  final Color bottom;
+  final Color border;
+  final Color foreground;
+
+  const _PastelBadgeStyle({
+    required this.top,
+    required this.bottom,
+    required this.border,
+    required this.foreground,
+  });
+}
+
 class NameContainer extends StatelessWidget {
   final List<String?> cardNames;
   final String name;
@@ -18,13 +32,13 @@ class NameContainer extends StatelessWidget {
     this.isSelected = false,
   });
 
-  // Cheerful, child-friendly color palette for the 4 word badges
-  static const List<Color> _badgeColors = [
-    Color(0xFFFF5252), // Bright Coral Red
-    Color(0xFF26C6DA), // Turquoise Teal
-    Color(0xFFFF9800), // Sunny Orange
-    Color(0xFFAB47BC), // Playful Purple
-  ];
+  // Unified soft pastel style for all 4 word badges with clear contrast
+  static const _PastelBadgeStyle _pastelStyle = _PastelBadgeStyle(
+    top: Color(0xFFE3F4FE),
+    bottom: Color(0xFFCBE9FC),
+    border: Color(0xFF81C7EC),
+    foreground: Color(0xFF21648A),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +50,7 @@ class NameContainer extends StatelessWidget {
       );
     }
 
-    final Color badgeColor = _badgeColors[index % _badgeColors.length];
+    const style = _pastelStyle;
 
     return GestureDetector(
       onTap: onTap,
@@ -51,12 +65,17 @@ class NameContainer extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(25),
-                color: badgeColor,
+                gradient: LinearGradient(
+                  colors: [style.top, style.bottom],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
+                border: Border.all(color: style.border, width: 2),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.35),
-                    blurRadius: 14,
-                    offset: const Offset(0, 6),
+                    color: Colors.black.withValues(alpha: 0.14),
+                    blurRadius: 10,
+                    offset: const Offset(0, 5),
                   ),
                 ],
               ),
@@ -64,19 +83,19 @@ class NameContainer extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.drag_indicator_rounded,
-                    color: Colors.white70,
+                    color: style.foreground.withValues(alpha: 0.7),
                     size: 18,
                   ),
                   const SizedBox(width: 4),
                   Text(
                     name,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: style.foreground,
                     ),
                   ),
                 ],
@@ -98,7 +117,7 @@ class NameContainer extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(25),
-                color: Colors.white.withValues(alpha: 0.3),
+                color: Colors.white.withValues(alpha: 0.4),
               ),
               child: Text(
                 name,
@@ -118,26 +137,22 @@ class NameContainer extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(25),
-            color: isSelected ? badgeColor : badgeColor,
             gradient: LinearGradient(
-              colors: [
-                badgeColor,
-                Color.alphaBlend(Colors.black.withValues(alpha: 0.15), badgeColor),
-              ],
+              colors: [style.top, style.bottom],
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
             ),
             border: Border.all(
-              color: isSelected ? Colors.yellowAccent : Colors.white.withValues(alpha: 0.8),
-              width: isSelected ? 3.5 : 2,
+              color: isSelected ? const Color(0xFFFFCA28) : style.border,
+              width: isSelected ? 3 : 2,
             ),
             boxShadow: [
               BoxShadow(
                 color: isSelected
-                    ? Colors.yellowAccent.withValues(alpha: 0.7)
-                    : badgeColor.withValues(alpha: 0.45),
-                blurRadius: isSelected ? 12 : 6,
-                offset: isSelected ? const Offset(0, 2) : const Offset(0, 4),
+                    ? const Color(0xFFFFD54F).withValues(alpha: 0.5)
+                    : Colors.black.withValues(alpha: 0.08),
+                blurRadius: isSelected ? 10 : 6,
+                offset: isSelected ? const Offset(0, 2) : const Offset(0, 3),
               ),
             ],
           ),
@@ -147,24 +162,17 @@ class NameContainer extends StatelessWidget {
             children: [
               Icon(
                 isSelected ? Icons.check_circle_rounded : Icons.drag_indicator_rounded,
-                color: isSelected ? Colors.yellowAccent : Colors.white.withValues(alpha: 0.85),
+                color: isSelected ? const Color(0xFFF59E0B) : style.foreground.withValues(alpha: 0.75),
                 size: isSelected ? 19 : 17,
               ),
               const SizedBox(width: 4),
               Text(
                 name,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                  shadows: [
-                    Shadow(
-                      color: Colors.black26,
-                      offset: Offset(0, 1),
-                      blurRadius: 2,
-                    ),
-                  ],
+                  color: style.foreground,
                 ),
               ),
             ],

@@ -50,18 +50,18 @@ class _CardSoundState extends State<CardSound>
   late final Color _borderColor;
 
   static final List<Color> _borderColors = [
-    const Color(0xFFF1C40F), // Amarillo
-    const Color(0xffBE5EED), // Morado
-    const Color(0xFFFF4C88), // Rosa
-    const Color(0xFFEF4444), // Rojo
-    const Color(0xFF19E680), // Verde
-    const Color(0xFF25AFF4), // Azul
-    const Color(0xFFFFA500), // Naranja
-    const Color(0xFF9B59B6), // Púrpura
-    const Color(0xFF1ABC9C), // Verde azulado
-    const Color(0xFFE74C3C), // Rojo oscuro
-    const Color(0xFF3498DB), // Azul claro
-    const Color(0xFF2ECC71), // Verde esmeralda
+    const Color(0xFFFFE082), // Soft Butter Yellow
+    const Color(0xFFCE93D8), // Soft Lavender
+    const Color(0xFFF48FB1), // Soft Rose
+    const Color(0xFFEF9A9A), // Soft Coral
+    const Color(0xFFA5D6A7), // Soft Sage Mint
+    const Color(0xFF81D4FA), // Soft Sky Blue
+    const Color(0xFFFFCC80), // Soft Peach
+    const Color(0xFF9FA8DA), // Soft Periwinkle
+    const Color(0xFF80CBC4), // Soft Aqua
+    const Color(0xFFB39DDB), // Soft Lilac
+    const Color(0xFF90CAF9), // Soft Baby Blue
+    const Color(0xFFC5E1A5), // Soft Pastel Green
   ];
 
   // Use a map to store colors per (name, colorKey) pair
@@ -96,13 +96,14 @@ class _CardSoundState extends State<CardSound>
       ),
     ]).animate(_jumpCtrl);
 
-    // Get or create color for this card based on name and colorKey
-    if (!_assignedColors.containsKey(widget.name)) {
-      _assignedColors[widget.name] = {};
+    // Get or create color for this card based on image asset and colorKey
+    final cardKey = widget.image;
+    if (!_assignedColors.containsKey(cardKey)) {
+      _assignedColors[cardKey] = {};
     }
 
     // If we don't have a color for this colorKey yet, assign one
-    if (!_assignedColors[widget.name]!.containsKey(widget.colorKey)) {
+    if (!_assignedColors[cardKey]!.containsKey(widget.colorKey)) {
       // Get all currently assigned colors for this game
       final usedColors = _assignedColors.values
           .map((map) => map[widget.colorKey])
@@ -123,10 +124,10 @@ class _CardSoundState extends State<CardSound>
         availableColor = _borderColors[Random().nextInt(_borderColors.length)];
       }
 
-      _assignedColors[widget.name]![widget.colorKey] = availableColor;
+      _assignedColors[cardKey]![widget.colorKey] = availableColor;
     }
 
-    _borderColor = _assignedColors[widget.name]![widget.colorKey]!;
+    _borderColor = _assignedColors[cardKey]![widget.colorKey]!;
   }
 
   @override
@@ -214,12 +215,13 @@ class _CardSoundState extends State<CardSound>
                 width: cardWidth,
                 height: cardHeight,
                 child: Card(
-                  elevation: widget.isActive ? 10 : 5,
+                  elevation: widget.isActive ? 8 : 4,
+                  shadowColor: Colors.black.withValues(alpha: 0.12),
                   color: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(22),
                     side: BorderSide(
-                      color: widget.isActive ? const Color(0xFF4CAF50) : _borderColor,
+                      color: widget.isActive ? const Color(0xFF81C784) : _borderColor,
                       width: widget.isActive ? 4 : 3,
                     ),
                   ),
@@ -242,7 +244,7 @@ class _CardSoundState extends State<CardSound>
                               gradient: LinearGradient(
                                 colors: [
                                   Colors.transparent,
-                                  Colors.black.withValues(alpha: 0.35),
+                                  Colors.black.withValues(alpha: 0.18),
                                 ],
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
@@ -261,8 +263,8 @@ class _CardSoundState extends State<CardSound>
                                   child: DottedBorder(
                                     options: RoundedRectDottedBorderOptions(
                                       color: widget.isActive
-                                          ? const Color(0xFF2E7D32)
-                                          : const Color(0xFF29B6F6),
+                                          ? const Color(0xFF66BB6A)
+                                          : const Color(0xFF7EC8E3),
                                       strokeWidth: widget.isActive ? 2.5 : 2,
                                       dashPattern: widget.isActive
                                           ? const [8, 3]
@@ -279,11 +281,11 @@ class _CardSoundState extends State<CardSound>
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(20),
                                         color: widget.isActive
-                                            ? const Color(0xFFE8F5E9)
-                                            : Colors.white.withValues(alpha: 0.9),
+                                            ? const Color(0xFFEAF7EC)
+                                            : Colors.white.withValues(alpha: 0.92),
                                         boxShadow: [
                                           BoxShadow(
-                                            color: Colors.black.withValues(alpha: 0.1),
+                                            color: Colors.black.withValues(alpha: 0.06),
                                             blurRadius: 4,
                                             offset: const Offset(0, 2),
                                           ),
@@ -294,13 +296,11 @@ class _CardSoundState extends State<CardSound>
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           Icon(
-                                            widget.isActive
-                                                ? Icons.south_rounded
-                                                : Icons.south_rounded,
+                                            Icons.south_rounded,
                                             size: 15,
                                             color: widget.isActive
-                                                ? const Color(0xFF2E7D32)
-                                                : const Color(0xFF0288D1),
+                                                ? const Color(0xFF388E3C)
+                                                : const Color(0xFF4A89AA),
                                           ),
                                           const SizedBox(width: 4),
                                           Text(
@@ -310,8 +310,8 @@ class _CardSoundState extends State<CardSound>
                                               fontSize: 14,
                                               fontWeight: FontWeight.bold,
                                               color: widget.isActive
-                                                  ? const Color(0xFF2E7D32)
-                                                  : const Color(0xFF0288D1),
+                                                  ? const Color(0xFF388E3C)
+                                                  : const Color(0xFF4A89AA),
                                             ),
                                           ),
                                         ],
@@ -329,19 +329,19 @@ class _CardSoundState extends State<CardSound>
                                     borderRadius: BorderRadius.circular(20),
                                     gradient: const LinearGradient(
                                       colors: [
-                                        Color(0xFF29B6F6),
-                                        Color(0xFF0277BD),
+                                        Color(0xFFE3F4FE),
+                                        Color(0xFFCBE9FC),
                                       ],
                                       begin: Alignment.topCenter,
                                       end: Alignment.bottomCenter,
                                     ),
                                     border: Border.all(
-                                      color: Colors.white,
+                                      color: const Color(0xFF81C7EC),
                                       width: 2,
                                     ),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: Colors.black.withValues(alpha: 0.25),
+                                        color: Colors.black.withValues(alpha: 0.10),
                                         blurRadius: 6,
                                         offset: const Offset(0, 3),
                                       ),
@@ -353,7 +353,7 @@ class _CardSoundState extends State<CardSound>
                                     children: [
                                       const Icon(
                                         Icons.check_rounded,
-                                        color: Colors.white,
+                                        color: Color(0xFF21648A),
                                         size: 16,
                                       ),
                                       const SizedBox(width: 4),
@@ -363,14 +363,7 @@ class _CardSoundState extends State<CardSound>
                                         style: const TextStyle(
                                           fontSize: 16,
                                           fontWeight: FontWeight.bold,
-                                          color: Colors.white,
-                                          shadows: [
-                                            Shadow(
-                                              color: Colors.black26,
-                                              offset: Offset(0, 1),
-                                              blurRadius: 2,
-                                            ),
-                                          ],
+                                          color: Color(0xFF21648A),
                                         ),
                                       ),
                                     ],

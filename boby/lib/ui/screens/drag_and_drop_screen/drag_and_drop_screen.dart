@@ -139,13 +139,13 @@ class _ListCardSoundsState extends State<ListCardSounds> {
   Color getScoreColor() {
     final correctCount = getCorrectCount();
     if (correctCount == 0) {
-      return Colors.red;
+      return const Color(0xFFE57373);
     } else if (correctCount <= 2) {
-      return Colors.orange;
+      return const Color(0xFFFFB74D);
     } else if (correctCount == 4) {
-      return Colors.green;
+      return const Color(0xFF66BB6A);
     }
-    return Colors.orange; // default to orange for 3/4
+    return const Color(0xFFFFB74D);
   }
 
   void _onNameTapped(String name, int index) {
@@ -215,14 +215,14 @@ class _ListCardSoundsState extends State<ListCardSounds> {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(25),
                       gradient: const LinearGradient(
-                        colors: [Color(0xFF29B6F6), Color(0xFF0277BD)],
+                        colors: [Color(0xFFE3F4FE), Color(0xFFCBE9FC)],
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                       ),
-                      border: Border.all(color: Colors.white, width: 2),
+                      border: Border.all(color: const Color(0xFF81C7EC), width: 2),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.3),
+                          color: Colors.black.withValues(alpha: 0.12),
                           blurRadius: 10,
                           offset: const Offset(0, 4),
                         ),
@@ -234,7 +234,7 @@ class _ListCardSoundsState extends State<ListCardSounds> {
                       style: const TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
+                        color: Color(0xFF21648A),
                       ),
                     ),
                   ),
@@ -377,7 +377,7 @@ class _ListCardSoundsState extends State<ListCardSounds> {
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.amber.withValues(alpha: 0.6),
+                            color: const Color(0xFFFFD54F).withValues(alpha: 0.45),
                             blurRadius: 10,
                             spreadRadius: 2,
                           ),
