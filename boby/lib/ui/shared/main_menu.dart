@@ -88,6 +88,13 @@ class MainMenu extends StatelessWidget {
       "label": "Shadow",
       "badgeColor": Color(0xFF34495E),
     },
+    {
+      "name": "Discover",
+      "route": "12",
+      "image": "assets/discover_icon.png",
+      "label": "Discover",
+      "badgeColor": Color(0xFF4FB3D9),
+    },
   ];
 
   @override
@@ -213,6 +220,11 @@ class MainMenu extends StatelessWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                             children: [widgets[9], widgets[10]],
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [widgets[11]],
                           ),
                                 const SizedBox(height: 8),
                               ],

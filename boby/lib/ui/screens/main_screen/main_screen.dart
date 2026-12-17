@@ -8,6 +8,7 @@ import 'package:boby/ui/screens/bonus_sreen/match_it/match_it.dart';
 import 'package:boby/ui/screens/bonus_sreen/to_be_bonus_screen/to_be_bonus_screen.dart';
 import 'package:boby/ui/screens/bonus_sreen/true_or_false_bonus/true_or_false.dart';
 import 'package:boby/ui/screens/color_match/color_match_screen.dart';
+import 'package:boby/ui/screens/discover/discover_screen.dart';
 import 'package:boby/ui/screens/drag_and_drop_screen/drag_and_drop_screen.dart';
 import 'package:boby/ui/screens/letter_match/letter_match_screen.dart';
 import 'package:boby/ui/screens/letters_soup/letters_soup.dart';
@@ -95,6 +96,8 @@ class _MainScreenState extends State<MainScreen> {
         return const LetterMatchScreen();
       case 11:
         return const ShadowScreen();
+      case 12:
+        return const DiscoverScreen();
       default:
         return const WordGuessScreen();
     }
@@ -221,6 +224,10 @@ class _MainScreenState extends State<MainScreen> {
       case 11:
         return Explanation(
           text: "Drag the colored image onto its matching shadow.",
+        );
+      case 12:
+        return Explanation(
+          text: "Wipe the mist with your finger to discover the animal, then tap its name!",
         );
 
       default:

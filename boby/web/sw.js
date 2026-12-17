@@ -11,6 +11,7 @@ const APP_SHELL_URLS = [
   'assets/assets/settings_icon.png',
   'assets/assets/icon_burger.png',
   'assets/assets/shadow_icon.png',
+  'assets/assets/discover_icon.png',
   'assets/assets/sounds_icon.png',
   'assets/assets/memory_icon.png',
   'assets/assets/letters_soup_icon.png',
