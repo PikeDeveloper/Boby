@@ -5,8 +5,10 @@ import 'package:boby/ui/shared/word_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-class MainMenu extends StatelessWidget {
-  const MainMenu({super.key});
+class MainMenu extends StatefulWidget {
+  const MainMenu({super.key, this.onEntranceComplete});
+
+  final VoidCallback? onEntranceComplete;
 
   static const String soundPath = "assets/sounds/transition.wav";
 
@@ -98,6 +100,23 @@ class MainMenu extends StatelessWidget {
   ];
 
   @override
+  State<MainMenu> createState() => _MainMenuState();
+}
+
+class _MainMenuState extends State<MainMenu> {
+  bool _zoomFinished = false;
+  bool _wordMenuFinished = false;
+  bool _notifiedEntranceComplete = false;
+
+  void _maybeNotifyEntranceComplete() {
+    if (_notifiedEntranceComplete || !_zoomFinished || !_wordMenuFinished) {
+      return;
+    }
+    _notifiedEntranceComplete = true;
+    widget.onEntranceComplete?.call();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final appController = Get.find<AppController>();
     final screenSize = MediaQuery.of(context).size;
@@ -114,7 +133,7 @@ class MainMenu extends StatelessWidget {
     double cardSize = ((availableHeight - 200) / 3 * 0.6).clamp(40.0, maxCardSize.clamp(40.0, 200.0));
 
     List<Widget> widgets = [];
-    for (var option in options) {
+    for (var option in MainMenu.options) {
       widgets.add(
         BouncyMenuButton(
           size: cardSize,
@@ -123,7 +142,7 @@ class MainMenu extends StatelessWidget {
           badgeColor: option["badgeColor"] as Color,
           useGrayscale: option["useGrayscale"] as bool? ?? false,
           onTap: () {
-            appController.playMenuSound(soundPath);
+            appController.playMenuSound(MainMenu.soundPath);
             appController.menuOpen.value = false;
             appController.isTrainingMode.value = false;
             appController.currentPage.value = int.parse(option["route"] as String);
@@ -149,6 +168,12 @@ class MainMenu extends StatelessWidget {
         Center(
           child: ZoomIn(
             duration: const Duration(milliseconds: 220),
+            onFinish: (direction) {
+              if (direction == AnimateDoDirection.forward) {
+                _zoomFinished = true;
+                _maybeNotifyEntranceComplete();
+              }
+            },
             child: RepaintBoundary(
               child: Stack(
                 clipBehavior: Clip.none,
@@ -182,9 +207,14 @@ class MainMenu extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Padding(
-                        padding: EdgeInsets.only(top: 16),
-                        child: WordMenu(),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 16),
+                        child: WordMenu(
+                          onAnimationComplete: () {
+                            _wordMenuFinished = true;
+                            _maybeNotifyEntranceComplete();
+                          },
+                        ),
                       ),
                       Expanded(
                         child: SingleChildScrollView(

@@ -16,6 +16,8 @@ class ControlButtons extends StatelessWidget {
     String backSound = "assets/sounds/retro-game-over.wav";
     String nextSound = "assets/sounds/retro-game-over.wav";
     double iconSize = 48;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final iconCache = (iconSize * dpr).round().clamp(48, 160);
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -27,7 +29,13 @@ class ControlButtons extends StatelessWidget {
             }
             back();
           },
-          child: Image.asset("assets/previous.png", height: iconSize),
+          child: Image.asset(
+            "assets/previous.png",
+            height: iconSize,
+            cacheWidth: iconCache,
+            cacheHeight: iconCache,
+            gaplessPlayback: true,
+          ),
         ),
         const SizedBox(width: 16),
         GestureDetector(
@@ -38,7 +46,13 @@ class ControlButtons extends StatelessWidget {
             }
             clue();
           },
-          child: Image.asset("assets/clue-icon.png", height: iconSize),
+          child: Image.asset(
+            "assets/clue-icon.png",
+            height: iconSize,
+            cacheWidth: iconCache,
+            cacheHeight: iconCache,
+            gaplessPlayback: true,
+          ),
         ),
         const SizedBox(width: 16),
         GestureDetector(
@@ -49,7 +63,13 @@ class ControlButtons extends StatelessWidget {
             }
             next();
           },
-          child: Image.asset("assets/next.png", height: iconSize),
+          child: Image.asset(
+            "assets/next.png",
+            height: iconSize,
+            cacheWidth: iconCache,
+            cacheHeight: iconCache,
+            gaplessPlayback: true,
+          ),
         ),
       ],
     );

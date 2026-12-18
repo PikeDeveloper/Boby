@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:boby/controllers/app_controller.dart';
 
 import 'package:boby/ui/screens/bonus_sreen/complete_sentence/complete_sentence.dart';
@@ -39,7 +37,7 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   late final AppController appController;
   bool _allowBackgroundGame = false;
-  Timer? _deferGameTimer;
+  Worker? _menuOpenWorker;
 
   @override
   void initState() {
@@ -51,22 +49,31 @@ class _MainScreenState extends State<MainScreen> {
     if (!appController.menuOpen.value) {
       _allowBackgroundGame = true;
     } else {
-      // Let MainMenu render & animate first before mounting the hidden game behind it
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _deferGameTimer = Timer(const Duration(milliseconds: 450), () {
-          if (mounted && !_allowBackgroundGame) {
-            setState(() {
-              _allowBackgroundGame = true;
-            });
-          }
-        });
+      _menuOpenWorker = ever<bool>(appController.menuOpen, (isOpen) {
+        if (!isOpen && mounted && !_allowBackgroundGame) {
+          setState(() {
+            _allowBackgroundGame = true;
+          });
+        }
       });
     }
   }
 
+  void _onMenuEntranceComplete() {
+    if (!mounted || _allowBackgroundGame) return;
+    // Wait one post-frame tick so the final menu animation frame paints before mounting the game
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_allowBackgroundGame) {
+        setState(() {
+          _allowBackgroundGame = true;
+        });
+      }
+    });
+  }
+
   @override
   void dispose() {
-    _deferGameTimer?.cancel();
+    _menuOpenWorker?.dispose();
     super.dispose();
   }
 
@@ -167,7 +174,7 @@ class _MainScreenState extends State<MainScreen> {
             }),
             Obx(
               () => appController.menuOpen.value
-                  ? const MainMenu()
+                  ? MainMenu(onEntranceComplete: _onMenuEntranceComplete)
                   : const SizedBox.shrink(),
             ),
           ],
