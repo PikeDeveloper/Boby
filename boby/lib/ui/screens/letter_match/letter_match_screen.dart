@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:animate_do/animate_do.dart';
@@ -5,6 +6,7 @@ import 'package:boby/controllers/app_controller.dart';
 import 'package:boby/ui/screens/word_guess/widgets/celebration_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:just_audio/just_audio.dart';
 
 class _LetterCard {
   final String imagePath;
@@ -45,6 +47,9 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
     'assets/images/leters_game/vaca.jpeg',
     'assets/images/leters_game/zebra.jpeg',
   ];
+
+  int? _playingCardIndex;
+  StreamSubscription<PlayerState>? _currentSoundSubscription;
 
   static const Map<String, String> _animalSounds = {
     'abeja': 'assets/sounds/animals_and_objets/abeja.wav',
@@ -92,6 +97,27 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
     _bag.addAll(_imagePaths.map(_buildCard));
     _bag.shuffle(_random);
     _startRound();
+    // Preload animal sounds in background
+    _preloadAnimalSounds();
+  }
+
+  @override
+  void dispose() {
+    _currentSoundSubscription?.cancel();
+    super.dispose();
+  }
+
+  void _preloadAnimalSounds() {
+    final soundPaths = _animalSounds.values.toList();
+    app.preloadAnimalSounds(soundPaths);
+  }
+
+  void _resetSoundIcon() {
+    if (mounted) {
+      setState(() {
+        _playingCardIndex = null;
+      });
+    }
   }
 
   void _startRound() {
@@ -125,6 +151,7 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
       _matchedCards.add(cardIndex);
       _pickNextLetter();
     });
+    _resetSoundIcon();
     await app.playBubblePop();
 
     if (_matchedCards.length == _roundCards.length) {
@@ -267,6 +294,29 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
       child: GestureDetector(
         onTap: () async {
           if (card.soundPath != null) {
+            // Cancel previous sound subscription
+            await _currentSoundSubscription?.cancel();
+
+            setState(() {
+              _playingCardIndex = index;
+            });
+
+            // Get the audio player for this specific sound
+            final player = app.getAudioPlayer(card.soundPath!);
+            if (player != null) {
+              // Listen for completion on the specific player
+              _currentSoundSubscription = player.playerStateStream.listen((state) {
+                if (state.processingState == ProcessingState.completed) {
+                  if (mounted) {
+                    setState(() {
+                      _playingCardIndex = null;
+                    });
+                  }
+                }
+              });
+            }
+
+            // Play the sound
             await app.playGameSound(card.soundPath!);
           }
         },
@@ -328,6 +378,30 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
                   fit: StackFit.expand,
                   children: [
                     Image.asset(card.imagePath, fit: BoxFit.cover),
+                    if (_playingCardIndex == index)
+                      Positioned(
+                        top: 8,
+                        right: 8,
+                        child: Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.9),
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.2),
+                                blurRadius: 4,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: const Icon(
+                            Icons.volume_up_rounded,
+                            color: Color(0xFF4CAF50),
+                            size: 20,
+                          ),
+                        ),
+                      ),
                     if (isMatched) ...[
                       Center(
                         child: ZoomIn(

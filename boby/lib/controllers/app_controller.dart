@@ -40,7 +40,12 @@ class AppController extends GetxController {
   var enableObjects = true.obs; // figures from Constants.assets
 
   //------------Audio Players------------------------------
+  final Map<String, AudioPlayer> _audioPlayers = {};
+  final Set<String> _loadedSounds = {};
   AudioPlayer? _currentAudioPlayer;
+
+  // Getter to access current audio player for external listeners
+  AudioPlayer? get currentAudioPlayer => _currentAudioPlayer;
 
   // Sound paths
   final String winSound = "assets/sounds/winner-game.wav";
@@ -62,24 +67,34 @@ class AppController extends GetxController {
 
   @override
   void onClose() {
-    _currentAudioPlayer?.dispose();
+    for (final player in _audioPlayers.values) {
+      player.dispose();
+    }
+    _audioPlayers.clear();
     super.onClose();
   }
 
-  Future<void> _playSound(String soundPath, {String label = 'sound'}) async {
+  Future<void> _playSound(String soundPath, {String label = 'sound', VoidCallback? onSoundComplete}) async {
     try {
       if (!kIsWeb && Platform.isLinux) {
         debugPrint('Audio disabled on Linux');
         return;
       }
-      // Stop and dispose current player
+      // Stop any currently playing sound
       await _currentAudioPlayer?.stop();
-      final oldPlayer = _currentAudioPlayer;
-      _currentAudioPlayer = AudioPlayer();
-      oldPlayer?.dispose();
 
-      // Load and play new sound
-      await _currentAudioPlayer!.setAsset(soundPath);
+      // Get or create audio player for this sound
+      _currentAudioPlayer = _audioPlayers.putIfAbsent(soundPath, AudioPlayer.new);
+
+      if (_currentAudioPlayer == null) return;
+
+      // Load the sound if not already loaded
+      if (!_loadedSounds.contains(soundPath)) {
+        await _currentAudioPlayer!.setAsset(soundPath);
+        _loadedSounds.add(soundPath);
+      }
+
+      // Play the sound
       await _currentAudioPlayer!.play();
     } catch (e) {
       debugPrint('Error playing $label: $e');
@@ -101,8 +116,28 @@ class AppController extends GetxController {
   }
 
   // Play game sound effects
-  Future<void> playGameSound(String soundPath) =>
-      _playSound(soundPath, label: 'game sound');
+  Future<void> playGameSound(String soundPath, {VoidCallback? onSoundComplete}) =>
+      _playSound(soundPath, label: 'game sound', onSoundComplete: onSoundComplete);
+
+  // Preload animal sounds
+  Future<void> preloadAnimalSounds(List<String> soundPaths) async {
+    for (final soundPath in soundPaths) {
+      if (!_loadedSounds.contains(soundPath)) {
+        try {
+          final player = _audioPlayers.putIfAbsent(soundPath, AudioPlayer.new);
+          await player.setAsset(soundPath);
+          _loadedSounds.add(soundPath);
+        } catch (e) {
+          debugPrint('Error preloading $soundPath: $e');
+        }
+      }
+    }
+  }
+
+  // Get audio player for a specific sound path
+  AudioPlayer? getAudioPlayer(String soundPath) {
+    return _audioPlayers[soundPath];
+  }
 
   // Play card tap sound
   Future<void> playCardTap(String soundPath) async {
