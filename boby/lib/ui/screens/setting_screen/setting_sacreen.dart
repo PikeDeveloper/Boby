@@ -6,6 +6,7 @@ import 'package:boby/ui/screens/setting_screen/widgets/memory_settings.dart';
 import 'package:boby/ui/screens/setting_screen/widgets/more_apps.dart';
 import 'package:boby/ui/screens/setting_screen/widgets/scramble_setting.dart';
 import 'package:boby/ui/screens/setting_screen/widgets/parent_email.dart';
+import 'package:boby/ui/screens/setting_screen/widgets/share_qr.dart';
 import 'package:flutter/material.dart';
 
 import '../../shared/word_of_images.dart';
@@ -191,6 +192,10 @@ class SettingScreen extends StatelessWidget {
               gradient: const LinearGradient(colors: [Color(0xFFEC407A), Color(0xFFC2185B)]),
               content: const MoreApps(),
             )),
+
+            const SizedBox(height: 18),
+
+            FadeInUp(delay: const Duration(milliseconds: 800), child: const ShareQr()),
 
             const SizedBox(height: 40),
           ],

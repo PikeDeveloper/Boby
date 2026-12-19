@@ -1,4 +1,3 @@
-import 'package:boby/utils/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:animate_do/animate_do.dart';

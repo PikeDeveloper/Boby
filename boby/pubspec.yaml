@@ -53,9 +53,10 @@ flutter:
   assets:
     - assets/images/
     - assets/explanation/
-    - assets/ 
+    - assets/
     - assets/tales/
     - assets/sounds/
+    - assets/sounds/animals_and_objets/
     - assets/backgrounds/
     - assets/icon/
     - assets/letters/

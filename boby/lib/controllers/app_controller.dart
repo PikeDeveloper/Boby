@@ -40,29 +40,13 @@ class AppController extends GetxController {
   var enableObjects = true.obs; // figures from Constants.assets
 
   //------------Audio Players------------------------------
-  final Map<String, AudioPlayer> _audioPlayers = {};
-  final Map<String, Future<void>> _audioLoads = {};
+  AudioPlayer? _currentAudioPlayer;
 
   // Sound paths
   final String winSound = "assets/sounds/winner-game.wav";
   final String bubblePopSound = "assets/sounds/bubble-pop.wav";
   final String gameBonusSound = "assets/sounds/game-bonus.wav";
   final String gameOverSound = "assets/sounds/game-over-trombone.wav";
-
-  static const String _menuTransitionSound = "assets/sounds/transition.wav";
-
-  static const List<String> _soundsToPreload = [
-    "assets/sounds/bubble-pop.wav",
-    "assets/sounds/winner-game.wav",
-    "assets/sounds/game-bonus.wav",
-    "assets/sounds/game-over-trombone.wav",
-    "assets/sounds/wrong-answer-fail.wav",
-    "assets/sounds/retro-game-over.wav",
-    "assets/sounds/arcade-game.wav",
-    "assets/sounds/ballon_pop.wav",
-  ];
-
-  bool _soundsPreloadStarted = false;
 
   @override
   void onInit() {
@@ -74,64 +58,12 @@ class AppController extends GetxController {
     }
     // Cargar scramble level persistido
     scrableLevel.value = StorageService.instance.getScrambleLevel();
-    // Defer audio preloading until after first frame so menu images load first
-    if (!(!kIsWeb && Platform.isLinux)) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        unawaited(_preloadSoundsGradually());
-      });
-    }
-  }
-
-  Future<void> _preloadSoundsGradually() async {
-    if (_soundsPreloadStarted) return;
-    _soundsPreloadStarted = true;
-    // Wait briefly so initial menu textures finish decoding/downloading first
-    await Future.delayed(const Duration(milliseconds: 800));
-    if (isClosed) return;
-    try {
-      await _ensureSoundLoaded(_menuTransitionSound);
-    } catch (e) {
-      debugPrint('Error preloading menu sound: $e');
-    }
-    // Preload remaining game sounds sequentially so they don't saturate web bandwidth
-    for (final path in _soundsToPreload) {
-      if (isClosed) return;
-      await Future.delayed(const Duration(milliseconds: 250));
-      try {
-        await _ensureSoundLoaded(path);
-      } catch (e) {
-        debugPrint('Error preloading $path: $e');
-      }
-    }
   }
 
   @override
   void onClose() {
-    for (final player in _audioPlayers.values) {
-      player.dispose();
-    }
-    _audioPlayers.clear();
+    _currentAudioPlayer?.dispose();
     super.onClose();
-  }
-
-  final Set<String> _loadedSounds = {};
-
-  Future<void> _ensureSoundLoaded(String soundPath) {
-    final player = _audioPlayers.putIfAbsent(soundPath, AudioPlayer.new);
-    if (_loadedSounds.contains(soundPath)) return Future.value();
-    return _audioLoads.putIfAbsent(
-      soundPath,
-      () => player
-          .setAsset(soundPath)
-          .then((_) {
-            _loadedSounds.add(soundPath);
-            _audioLoads.remove(soundPath);
-          })
-          .catchError((Object e) {
-            _audioLoads.remove(soundPath);
-            throw e;
-          }),
-    );
   }
 
   Future<void> _playSound(String soundPath, {String label = 'sound'}) async {
@@ -140,23 +72,17 @@ class AppController extends GetxController {
         debugPrint('Audio disabled on Linux');
         return;
       }
-      await _ensureSoundLoaded(soundPath);
-      final player = _audioPlayers[soundPath]!;
-      if (player.playing) {
-        await player.seek(Duration.zero);
-      }
-      await player.play();
+      // Stop and dispose current player
+      await _currentAudioPlayer?.stop();
+      final oldPlayer = _currentAudioPlayer;
+      _currentAudioPlayer = AudioPlayer();
+      oldPlayer?.dispose();
+
+      // Load and play new sound
+      await _currentAudioPlayer!.setAsset(soundPath);
+      await _currentAudioPlayer!.play();
     } catch (e) {
       debugPrint('Error playing $label: $e');
-      // Retry: reload the sound and try again
-      try {
-        _loadedSounds.remove(soundPath);
-        await _ensureSoundLoaded(soundPath);
-        final player = _audioPlayers[soundPath]!;
-        await player.play();
-      } catch (retryError) {
-        debugPrint('Retry failed for $label: $retryError');
-      }
     }
   }
 

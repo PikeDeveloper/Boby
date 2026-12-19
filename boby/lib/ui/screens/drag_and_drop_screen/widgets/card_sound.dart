@@ -42,7 +42,6 @@ class CardSound extends StatefulWidget {
 
 class _CardSoundState extends State<CardSound>
     with SingleTickerProviderStateMixin {
-  bool _isPlaying = false;
   late final AnimationController _jumpCtrl;
   late final Animation<double> _jumpY;
   final AudioPlayer _audioPlayer = AudioPlayer();
@@ -172,31 +171,16 @@ class _CardSoundState extends State<CardSound>
           await _audioPlayer.setAsset(widget.sound);
           await _audioPlayer.play();
 
-          if (mounted) {
-            setState(() {
-              _isPlaying = true;
-            });
-          }
-
           // Listen for audio completion
           _playerStateSubscription = _audioPlayer.playerStateStream.listen((
             state,
           ) {
             if (state.processingState == ProcessingState.completed) {
-              if (mounted) {
-                setState(() {
-                  _isPlaying = false;
-                });
-              }
+              // Audio completed
             }
           });
         } catch (e) {
           debugPrint('Error playing sound: $e');
-          if (mounted) {
-            setState(() {
-              _isPlaying = false;
-            });
-          }
         }
       },
       child: Column(

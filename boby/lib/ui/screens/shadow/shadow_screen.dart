@@ -24,7 +24,7 @@ class _ShadowScreenState extends State<ShadowScreen> {
     'assets/images/leters_game/gato.png',
     'assets/images/leters_game/hormiga.png',
     'assets/images/leters_game/iguana.png',
-    'assets/images/leters_game/jiaraf.png',
+    'assets/images/leters_game/jirafa.png',
     'assets/images/leters_game/koala.png',
     'assets/images/leters_game/leon.png',
     'assets/images/leters_game/mono.png',

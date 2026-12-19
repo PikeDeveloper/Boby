@@ -10,8 +10,9 @@ class _LetterCard {
   final String imagePath;
   final String letter;
   final String word;
+  final String? soundPath;
 
-  const _LetterCard(this.imagePath, this.letter, this.word);
+  const _LetterCard(this.imagePath, this.letter, this.word, {this.soundPath});
 }
 
 class LetterMatchScreen extends StatefulWidget {
@@ -32,7 +33,7 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
     'assets/images/leters_game/gato.jpeg',
     'assets/images/leters_game/hormiga.jpeg',
     'assets/images/leters_game/iguana.jpeg',
-    'assets/images/leters_game/jiaraf.jpeg',
+    'assets/images/leters_game/jirafa.jpeg',
     'assets/images/leters_game/koala.jpeg',
     'assets/images/leters_game/leon.jpeg',
     'assets/images/leters_game/mono.jpeg',
@@ -44,6 +45,29 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
     'assets/images/leters_game/vaca.jpeg',
     'assets/images/leters_game/zebra.jpeg',
   ];
+
+  static const Map<String, String> _animalSounds = {
+    'abeja': 'assets/sounds/animals_and_objets/abeja.wav',
+    'buho': 'assets/sounds/animals_and_objets/buho.wav',
+    'caballo': 'assets/sounds/animals_and_objets/caballo.wav',
+    'delfin': 'assets/sounds/animals_and_objets/delfin.mp3',
+    'elefante': 'assets/sounds/animals_and_objets/elefante.wav',
+    'foca': 'assets/sounds/animals_and_objets/foca.wav',
+    'gato': 'assets/sounds/animals_and_objets/gato.mp3',
+    'hormiga': 'assets/sounds/animals_and_objets/hormiga.wav',
+    'iguana': 'assets/sounds/animals_and_objets/iguana.wav',
+    'jirafa': 'assets/sounds/animals_and_objets/jirafa.wav',
+    'koala': 'assets/sounds/animals_and_objets/koala.wav',
+    'leon': 'assets/sounds/animals_and_objets/leon.wav',
+    'mono': 'assets/sounds/animals_and_objets/mono.wav',
+    'oso': 'assets/sounds/animals_and_objets/oso.wav',
+    'perro': 'assets/sounds/animals_and_objets/perro.wav',
+    'raton': 'assets/sounds/animals_and_objets/raton.wav',
+    'sapo': 'assets/sounds/animals_and_objets/sapo.mp3',
+    'tortuga': 'assets/sounds/animals_and_objets/tortuga.wav',
+    'vaca': 'assets/sounds/animals_and_objets/vaca.wav',
+    'zebra': 'assets/sounds/animals_and_objets/zebra.wav',
+  };
 
   static const int _cardsPerRound = 4;
 
@@ -58,7 +82,8 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
 
   _LetterCard _buildCard(String path) {
     final name = path.split('/').last.split('.').first;
-    return _LetterCard(path, name[0].toUpperCase(), name.toUpperCase());
+    final soundPath = _animalSounds[name];
+    return _LetterCard(path, name[0].toUpperCase(), name.toUpperCase(), soundPath: soundPath);
   }
 
   @override
@@ -239,88 +264,95 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
     return ElasticIn(
       delay: Duration(milliseconds: index * 120),
       duration: const Duration(milliseconds: 600),
-      child: DragTarget<String>(
-      onWillAcceptWithDetails: (_) => true,
-      onAcceptWithDetails: (details) {
-        if (details.data == card.letter) {
-          _onCardAccepted(index);
-        } else {
-          app.playGameSound("assets/sounds/wrong-answer-fail.wav");
-          setState(() => _wrongCardIndex = index);
-          Future.delayed(const Duration(milliseconds: 400), () {
-            if (mounted && _wrongCardIndex == index) {
-              setState(() => _wrongCardIndex = null);
-            }
-          });
-        }
-      },
-      builder: (context, candidateData, rejectedData) {
-        final isHovering = candidateData.contains(card.letter);
-        return _MatchHop(
-          animate: isMatched,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            width: width,
-            height: height,
-            padding: EdgeInsets.all(
-              isWrong ? 6 : (isHovering || isMatched ? 5 : 4),
-            ),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              color: isWrong
-                  ? Colors.red
-                  : isMatched
-                  ? Colors.green
-                  : null,
-              gradient: (isWrong || isMatched)
-                  ? null
-                  : const LinearGradient(
-                      colors: [
-                        Color(0xFF2196F3),
-                        Color(0xFFF44336),
-                        Color(0xFF2196F3),
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.15),
-                  blurRadius: 8,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Image.asset(card.imagePath, fit: BoxFit.cover),
-                  if (isMatched) ...[
-                    Center(
-                      child: ZoomIn(
-                        duration: const Duration(milliseconds: 400),
-                        child: const Icon(
-                          Icons.check_rounded,
-                          color: Colors.white,
-                          size: 48,
-                        ),
+      child: GestureDetector(
+        onTap: () async {
+          if (card.soundPath != null) {
+            await app.playGameSound(card.soundPath!);
+          }
+        },
+        child: DragTarget<String>(
+        onWillAcceptWithDetails: (_) => true,
+        onAcceptWithDetails: (details) {
+          if (details.data == card.letter) {
+            _onCardAccepted(index);
+          } else {
+            app.playGameSound("assets/sounds/wrong-answer-fail.wav");
+            setState(() => _wrongCardIndex = index);
+            Future.delayed(const Duration(milliseconds: 400), () {
+              if (mounted && _wrongCardIndex == index) {
+                setState(() => _wrongCardIndex = null);
+              }
+            });
+          }
+        },
+        builder: (context, candidateData, rejectedData) {
+          final isHovering = candidateData.contains(card.letter);
+          return _MatchHop(
+            animate: isMatched,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              width: width,
+              height: height,
+              padding: EdgeInsets.all(
+                isWrong ? 6 : (isHovering || isMatched ? 5 : 4),
+              ),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                color: isWrong
+                    ? Colors.red
+                    : isMatched
+                    ? Colors.green
+                    : null,
+                gradient: (isWrong || isMatched)
+                    ? null
+                    : const LinearGradient(
+                        colors: [
+                          Color(0xFF2196F3),
+                          Color(0xFFF44336),
+                          Color(0xFF2196F3),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
                       ),
-                    ),
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      child: _buildWordStrip(card.word, width, height),
-                    ),
-                  ],
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.15),
+                    blurRadius: 8,
+                    offset: const Offset(0, 4),
+                  ),
                 ],
               ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.asset(card.imagePath, fit: BoxFit.cover),
+                    if (isMatched) ...[
+                      Center(
+                        child: ZoomIn(
+                          duration: const Duration(milliseconds: 400),
+                          child: const Icon(
+                            Icons.check_rounded,
+                            color: Colors.white,
+                            size: 48,
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        child: _buildWordStrip(card.word, width, height),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+        ),
       ),
     );
   }
