@@ -2,8 +2,9 @@ import 'package:animate_do/animate_do.dart';
 import 'package:flutter/material.dart';
 
 class WordMenu extends StatelessWidget {
-  const WordMenu({super.key});
+  const WordMenu({super.key, this.onAnimationComplete});
 
+  final VoidCallback? onAnimationComplete;
   final List<String> letters = const ["M", "E", "N", "U"];
   final double letterSize = 36;
 
@@ -35,6 +36,13 @@ class WordMenu extends StatelessWidget {
             BounceInDown(
               delay: Duration(milliseconds: 45 * i),
               duration: const Duration(milliseconds: 350),
+              onFinish: i == letters.length - 1
+                  ? (direction) {
+                      if (direction == AnimateDoDirection.forward) {
+                        onAnimationComplete?.call();
+                      }
+                    }
+                  : null,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2),
                 child: Image.asset(

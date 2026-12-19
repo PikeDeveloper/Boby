@@ -34,7 +34,9 @@ class WordGuessWord extends StatelessWidget {
 
     final minSize = min(screenWidth, screenHeight);
 
-    final letterSize = minSize / 15;
+    final letterSize = (minSize / 15).toDouble();
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final letterCache = (letterSize * dpr).round().clamp(32, 160);
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
@@ -42,19 +44,25 @@ class WordGuessWord extends StatelessWidget {
         for (var letter in lettersGuess)
           Image.asset(
             "assets/letters_2/$letter.png",
-            height: letterSize.toDouble(),
+            height: letterSize,
+            cacheHeight: letterCache,
+            gaplessPlayback: true,
           ),
         const SizedBox(width: 16),
         for (var letter in lettersThe)
           Image.asset(
             "assets/letters_2/$letter.png",
-            height: letterSize.toDouble(),
+            height: letterSize,
+            cacheHeight: letterCache,
+            gaplessPlayback: true,
           ),
         const SizedBox(width: 16),
         for (var letter in lettersWord)
           Image.asset(
             "assets/letters_2/$letter.png",
-            height: letterSize.toDouble(),
+            height: letterSize,
+            cacheHeight: letterCache,
+            gaplessPlayback: true,
           ),
       ],
     );

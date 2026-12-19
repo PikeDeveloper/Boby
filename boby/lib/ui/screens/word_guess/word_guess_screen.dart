@@ -37,10 +37,10 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
     // Create a shuffled copy of assets so words appear in random order
     final rand = Random();
     shuffledAssets = List<Map<String, String>>.from(assets)..shuffle(rand);
-    _startRound();
+    _prepareRound();
   }
 
-  void _startRound() {
+  void _prepareRound() {
     final raw = shuffledAssets[currentIndex]["name"] ?? "";
     targetWord = raw.toUpperCase();
 
@@ -62,9 +62,11 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
     pool.shuffle(rand);
 
     keys = pool.map((c) => _KeyChar(char: c)).toList();
-    setState(() {
-      _showError = false;
-    });
+    _showError = false;
+  }
+
+  void _startRound() {
+    setState(_prepareRound);
   }
 
   void _onKeyTap(int keyIndex) {
@@ -198,9 +200,14 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
   @override
   Widget build(BuildContext context) {
     final screenSize = MediaQuery.of(context).size;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
     final minSize = min(screenSize.width, screenSize.height);
     bool isLandscape = screenSize.width > screenSize.height;
     bool istablet = screenSize.width > Constants.tabletSize;
+    final cardSize = isLandscape ? minSize * 0.4 : min(minSize * 0.7, 300.0);
+    final cardImageCache = (cardSize * dpr).round().clamp(160, 720);
+    final slotLetterHeight = (isLandscape || istablet ? 60 : 36).toDouble();
+    final slotLetterCache = (slotLetterHeight * dpr).round().clamp(36, 180);
 
     // Split keys into two rows
     final firstRow = keys.take((keys.length / 2).ceil()).toList();
@@ -236,8 +243,8 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
 
               // Image Card
               Container(
-                width: isLandscape ? minSize * 0.4 : min(minSize * 0.7, 300),
-                height: isLandscape ? minSize * 0.4 : min(minSize * 0.7, 300),
+                width: cardSize,
+                height: cardSize,
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(32),
@@ -267,6 +274,9 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
                       return Image.asset(
                         path,
                         fit: BoxFit.contain,
+                        cacheWidth: cardImageCache,
+                        cacheHeight: cardImageCache,
+                        gaplessPlayback: true,
                         errorBuilder: (c, e, s) => const Center(
                           child: Icon(Icons.image_not_supported, size: 48),
                         ),
@@ -327,7 +337,9 @@ class _WordGuessScreenState extends State<WordGuessScreen> {
                                 ? const SizedBox.shrink()
                                 : Image.asset(
                                     "assets/letters_2/${s.char}.png",
-                                    height: isLandscape || istablet ? 60 : 36,
+                                    height: slotLetterHeight,
+                                    cacheHeight: slotLetterCache,
+                                    gaplessPlayback: true,
                                     fit: BoxFit.contain,
                                   ),
                           ),
