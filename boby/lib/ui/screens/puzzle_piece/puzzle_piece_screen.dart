@@ -273,7 +273,7 @@ class _PuzzlePieceScreenState extends State<PuzzlePieceScreen> {
                 shape: _pieceShapes[index],
                 cellSize: cellSize,
                 tabSize: tabSize,
-                borderColor: Colors.white.withValues(alpha: 0.9),
+                borderColor: Colors.grey.shade300,
                 borderWidth: 2.0,
               )
             : _JigsawSlotWidget(
@@ -318,7 +318,7 @@ class _PuzzlePieceScreenState extends State<PuzzlePieceScreen> {
       shape: shape,
       cellSize: cellSize,
       tabSize: tabSize,
-      borderColor: Colors.white,
+      borderColor: Colors.grey.shade300,
       borderWidth: 2.2,
       shadowColor: Colors.black.withValues(alpha: 0.25),
     );
@@ -496,7 +496,7 @@ class _JigsawSlotWidget extends StatelessWidget {
               tabSize: tabSize,
             ),
             child: Opacity(
-              opacity: 0.5,
+              opacity: 0.1,
               child: SizedBox(
                 width: widgetSize,
                 height: widgetSize,
