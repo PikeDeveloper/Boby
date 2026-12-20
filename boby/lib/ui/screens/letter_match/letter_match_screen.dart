@@ -17,6 +17,30 @@ class _LetterCard {
   const _LetterCard(this.imagePath, this.letter, this.word, {this.soundPath});
 }
 
+// English word mappings for Spanish animal images
+const Map<String, String> _englishWords = {
+  'abeja': 'BEE',
+  'buho': 'OWL',
+  'caballo': 'HORSE',
+  'delfin': 'DOLPHIN',
+  'elefante': 'ELEPHANT',
+  'foca': 'SEAL',
+  'gato': 'CAT',
+  'hormiga': 'ANT',
+  'iguana': 'IGUANA',
+  'jirafa': 'GIRAFFE',
+  'koala': 'KOALA',
+  'leon': 'LION',
+  'mono': 'MONKEY',
+  'oso': 'BEAR',
+  'perro': 'DOG',
+  'raton': 'MOUSE',
+  'sapo': 'TOAD',
+  'tortuga': 'TURTLE',
+  'vaca': 'COW',
+  'zebra': 'ZEBRA',
+};
+
 class LetterMatchScreen extends StatefulWidget {
   const LetterMatchScreen({super.key});
 
@@ -88,7 +112,8 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
   _LetterCard _buildCard(String path) {
     final name = path.split('/').last.split('.').first;
     final soundPath = _animalSounds[name];
-    return _LetterCard(path, name[0].toUpperCase(), name.toUpperCase(), soundPath: soundPath);
+    final englishWord = _englishWords[name] ?? name.toUpperCase();
+    return _LetterCard(path, englishWord[0], englishWord, soundPath: soundPath);
   }
 
   @override
@@ -195,36 +220,6 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
               return Column(
                 children: [
                   const Spacer(flex: 2),
-                  GestureDetector(
-                    onTap: _showLanguageMessage,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 6,
-                      ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF2ECC71),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: Colors.white, width: 2.5),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.25),
-                          blurRadius: 8,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                        child: const Text(
-                          'Spanish (español)',
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
-                  const SizedBox(height: 8),
                   // Top: photo cards (drop targets)
                   _buildCardsRow(cardWidth, cardHeight, cardSpacing, isWide),
                   const Spacer(flex: 3),
@@ -454,48 +449,6 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
                 ),
               ),
           ],
-        ),
-      ),
-    );
-  }
-
-  void _showLanguageMessage() {
-    showDialog(
-      context: context,
-      builder: (context) => Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Container(
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.language_rounded,
-                size: 48,
-                color: Color(0xFF2ECC71),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Only Spanish for now.\nMore languages coming soon!',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 20),
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text(
-                  'OK',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-              ),
-            ],
-          ),
         ),
       ),
     );
