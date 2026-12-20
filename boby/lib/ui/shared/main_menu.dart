@@ -100,7 +100,7 @@ class MainMenu extends StatefulWidget {
     {
       "name": "PuzzlePiece",
       "route": "13",
-      "image": "assets/shadow_icon.png",
+      "image": "assets/puzzle_icon.png",
       "label": "Puzzle",
       "badgeColor": Color(0xFFE74C3C),
     },

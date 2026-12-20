@@ -241,18 +241,17 @@ class _PuzzlePieceScreenState extends State<PuzzlePieceScreen> {
       children: [
         for (int i = 0; i < 4; i++) ...[
           if (i > 0) const SizedBox(width: 8),
-          _buildPieceButton(i, pieceSize),
+          _buildPieceButton(_shuffledPieceIndices[i], pieceSize, i),
         ],
       ],
     );
   }
 
-  Widget _buildPieceButton(int originalIndex, double size) {
-    final shuffledIndex = _shuffledPieceIndices.indexOf(originalIndex);
+  Widget _buildPieceButton(int originalIndex, double size, int displayIndex) {
     final isPlaced = _placedPieces.contains(originalIndex);
 
     return ElasticIn(
-      delay: Duration(milliseconds: shuffledIndex * 100),
+      delay: Duration(milliseconds: displayIndex * 100),
       duration: const Duration(milliseconds: 500),
       child: isPlaced
           ? Container(
