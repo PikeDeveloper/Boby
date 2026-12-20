@@ -9,6 +9,7 @@ import 'package:boby/ui/screens/color_match/color_match_screen.dart';
 import 'package:boby/ui/screens/discover/discover_screen.dart';
 import 'package:boby/ui/screens/drag_and_drop_screen/drag_and_drop_screen.dart';
 import 'package:boby/ui/screens/letter_match/letter_match_screen.dart';
+import 'package:boby/ui/screens/puzzle_piece/puzzle_piece_screen.dart';
 import 'package:boby/ui/screens/letters_soup/letters_soup.dart';
 import 'package:boby/ui/screens/main_screen/widgets/background.dart';
 import 'package:boby/ui/screens/drag_and_drop_screen/widgets/name_screen.dart';
@@ -105,6 +106,8 @@ class _MainScreenState extends State<MainScreen> {
         return const ShadowScreen();
       case 12:
         return const DiscoverScreen();
+      case 13:
+        return const PuzzlePieceScreen();
       default:
         return const WordGuessScreen();
     }
@@ -235,6 +238,10 @@ class _MainScreenState extends State<MainScreen> {
       case 12:
         return Explanation(
           text: "Wipe the mist with your finger to discover the animal, then tap its name!",
+        );
+      case 13:
+        return Explanation(
+          text: "Drag a piece to its place in the puzzle.",
         );
 
       default:

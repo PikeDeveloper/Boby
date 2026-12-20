@@ -97,6 +97,13 @@ class MainMenu extends StatefulWidget {
       "label": "Discover",
       "badgeColor": Color(0xFF4FB3D9),
     },
+    {
+      "name": "PuzzlePiece",
+      "route": "13",
+      "image": "assets/shadow_icon.png",
+      "label": "Puzzle",
+      "badgeColor": Color(0xFFE74C3C),
+    },
   ];
 
   @override
@@ -254,7 +261,7 @@ class _MainMenuState extends State<MainMenu> {
                           const SizedBox(height: 10),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [widgets[11]],
+                            children: [widgets[11], widgets[12]],
                           ),
                                 const SizedBox(height: 8),
                               ],
