@@ -80,8 +80,8 @@ class AppController extends GetxController {
         debugPrint('Audio disabled on Linux');
         return;
       }
-      // Stop any currently playing sound
-      await _currentAudioPlayer?.stop();
+      // Pause any currently playing sound (keeps player ready so seek works)
+      await _currentAudioPlayer?.pause();
 
       // Get or create audio player for this sound
       _currentAudioPlayer = _audioPlayers.putIfAbsent(soundPath, AudioPlayer.new);
@@ -93,6 +93,9 @@ class AppController extends GetxController {
         await _currentAudioPlayer!.setAsset(soundPath);
         _loadedSounds.add(soundPath);
       }
+
+      // Seek to beginning to reset the audio
+      await _currentAudioPlayer!.seek(Duration.zero);
 
       // Play the sound
       await _currentAudioPlayer!.play();
