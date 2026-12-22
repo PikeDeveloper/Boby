@@ -43,6 +43,8 @@ class _ColorMatchScreenState extends State<ColorMatchScreen> {
   final Set<String> _matchedColors = {};
   int? _wrongBoxIndex;
   bool _won = false;
+  bool _showTutorial = true;
+  int _tutorialAnimationKey = 0;
 
   @override
   void initState() {
@@ -69,6 +71,7 @@ class _ColorMatchScreenState extends State<ColorMatchScreen> {
     setState(() {
       _matchedColors.add(item.name);
       _wrongBoxIndex = null;
+      _showTutorial = false; // Hide tutorial after first successful match
     });
     await app.playBubblePop();
 
@@ -109,16 +112,21 @@ class _ColorMatchScreenState extends State<ColorMatchScreen> {
                 (constraints.maxHeight * 0.35 - 20) / 3,
               ).clamp(48.0, 96.0).toDouble();
 
-              return Column(
+              return Stack(
                 children: [
-                  Expanded(
-                    flex: 58,
-                    child: Center(child: _buildBoxesRow(boxSize)),
+                  Column(
+                    children: [
+                      Expanded(
+                        flex: 58,
+                        child: Center(child: _buildBoxesRow(boxSize)),
+                      ),
+                      Expanded(
+                        flex: 42,
+                        child: Center(child: _buildCirclesRow(circleSize)),
+                      ),
+                    ],
                   ),
-                  Expanded(
-                    flex: 42,
-                    child: Center(child: _buildCirclesRow(circleSize)),
-                  ),
+                  if (_showTutorial) _buildTutorialHand(constraints, boxSize, circleSize),
                 ],
               );
             },
@@ -315,6 +323,69 @@ class _ColorMatchScreenState extends State<ColorMatchScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildTutorialHand(BoxConstraints constraints, double boxSize, double circleSize) {
+    // Find the first unmatched circle
+    final targetCircle = _circleColors.firstWhere(
+      (c) => !_matchedColors.contains(c.name),
+      orElse: () => _circleColors[0],
+    );
+    final targetBoxIndex = _roundColors.indexWhere((c) => c.name == targetCircle.name);
+    final targetCircleIndex = _circleColors.indexWhere((c) => c.name == targetCircle.name);
+    if (targetBoxIndex == -1 || targetCircleIndex == -1) return const SizedBox.shrink();
+
+    return TweenAnimationBuilder<double>(
+      key: ValueKey(_tutorialAnimationKey),
+      tween: Tween<double>(begin: 0.0, end: 1.0),
+      duration: const Duration(milliseconds: 2000),
+      curve: Curves.easeInOut,
+      onEnd: () async {
+        // Wait 0.5 seconds before repeating
+        await Future.delayed(const Duration(milliseconds: 500));
+        if (mounted && _showTutorial) {
+          setState(() {
+            _tutorialAnimationKey++; // Change key to force rebuild
+          });
+        }
+      },
+      builder: (context, t, child) {
+        // Calculate positions
+        final bottomY = constraints.maxHeight * 0.75; // Bottom circles position
+        final topY = constraints.maxHeight * 0.25; // Top boxes position
+        final centerX = constraints.maxWidth / 2;
+
+        // Target box position (3 boxes with spacing)
+        final targetX = centerX + ((targetBoxIndex - 1) * (boxSize + 20));
+
+        // Circle position (with spacing 30)
+        final circleSpacing = 30;
+        // Approximate circle position based on index
+        final circleX = centerX + ((targetCircleIndex - 1) * (circleSize + circleSpacing));
+
+        // Animate from circle position to target box
+        final currentY = bottomY - (bottomY - topY) * t;
+        final currentX = circleX + (targetX - circleX) * t;
+
+        // Hand rotation
+        final rotation = t < 0.5 ? -0.3 * t : -0.3 * (1 - t);
+
+        return Positioned(
+          left: currentX - 60,
+          top: currentY - 60,
+          child: IgnorePointer(
+            child: Transform.rotate(
+              angle: rotation,
+              child: Icon(
+                Icons.touch_app,
+                color: Color(0xFF4CAF50),
+                size: 120,
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

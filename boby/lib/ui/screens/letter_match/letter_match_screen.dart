@@ -74,6 +74,8 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
 
   int? _playingCardIndex;
   StreamSubscription<PlayerState>? _currentSoundSubscription;
+  bool _showTutorial = true;
+  int _tutorialAnimationKey = 0;
 
   static const Map<String, String> _animalSounds = {
     'abeja': 'assets/sounds/animals_and_objets/abeja.wav',
@@ -175,6 +177,7 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
     setState(() {
       _matchedCards.add(cardIndex);
       _pickNextLetter();
+      _showTutorial = false; // Hide tutorial after first successful match
     });
     _resetSoundIcon();
     await app.playBubblePop();
@@ -217,15 +220,20 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
               final letterSize =
                   (constraints.maxHeight * 0.22).clamp(90.0, 180.0);
 
-              return Column(
+              return Stack(
                 children: [
-                  const Spacer(flex: 2),
-                  // Top: photo cards (drop targets)
-                  _buildCardsRow(cardWidth, cardHeight, cardSpacing, isWide),
-                  const Spacer(flex: 3),
-                  // Bottom: letter to drag
-                  _buildLetterArea(letterSize),
-                  const Spacer(flex: 2),
+                  Column(
+                    children: [
+                      const Spacer(flex: 2),
+                      // Top: photo cards (drop targets)
+                      _buildCardsRow(cardWidth, cardHeight, cardSpacing, isWide),
+                      const Spacer(flex: 3),
+                      // Bottom: letter to drag
+                      _buildLetterArea(letterSize),
+                      const Spacer(flex: 2),
+                    ],
+                  ),
+                  if (_showTutorial) _buildTutorialHand(constraints, cardWidth, cardHeight, cardSpacing, isWide),
                 ],
               );
             },
@@ -482,6 +490,72 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
       'assets/letters_2/${_currentLetter!}.png',
       width: size,
       height: size,
+    );
+  }
+
+  Widget _buildTutorialHand(
+    BoxConstraints constraints,
+    double cardWidth,
+    double cardHeight,
+    double cardSpacing,
+    bool isWide,
+  ) {
+    // Find the index of the card that matches the current letter
+    final correctIndex = _roundCards.indexWhere((card) => card.letter == _currentLetter);
+    if (correctIndex == -1 || _currentLetter == null) return const SizedBox.shrink();
+
+    return TweenAnimationBuilder<double>(
+      key: ValueKey(_tutorialAnimationKey),
+      tween: Tween<double>(begin: 0.0, end: 1.0),
+      duration: const Duration(milliseconds: 2000),
+      curve: Curves.easeInOut,
+      onEnd: () async {
+        // Wait 0.5 seconds before repeating
+        await Future.delayed(const Duration(milliseconds: 500));
+        if (mounted && _showTutorial) {
+          setState(() {
+            _tutorialAnimationKey++; // Change key to force rebuild
+          });
+        }
+      },
+      builder: (context, t, child) {
+        // Calculate positions
+        final bottomY = constraints.maxHeight * 0.8; // Bottom letter position
+        final topY = constraints.maxHeight * 0.25; // Top cards position
+        final centerX = constraints.maxWidth / 2;
+
+        // Target card position
+        double targetX;
+        if (isWide) {
+          targetX = centerX + ((correctIndex - 1.5) * (cardWidth + cardSpacing));
+        } else {
+          // 2x2 grid
+          final col = correctIndex % 2;
+          targetX = centerX + ((col - 0.5) * (cardWidth + cardSpacing));
+        }
+
+        // Animate from letter position (centerX) to target card
+        final currentY = bottomY - (bottomY - topY) * t;
+        final currentX = centerX + (targetX - centerX) * t;
+
+        // Hand rotation
+        final rotation = t < 0.5 ? -0.3 * t : -0.3 * (1 - t);
+
+        return Positioned(
+          left: currentX - 60,
+          top: currentY - 60,
+          child: IgnorePointer(
+            child: Transform.rotate(
+              angle: rotation,
+              child: Icon(
+                Icons.touch_app,
+                color: Color(0xFF4CAF50),
+                size: 120,
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

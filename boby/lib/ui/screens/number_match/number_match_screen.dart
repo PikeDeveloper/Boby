@@ -48,6 +48,8 @@ class _NumberMatchScreenState extends State<NumberMatchScreen> {
   List<String> _roundAnimals = [];
   final Set<int> _matchedNumbers = {};
   int? _wrongNumber;
+  bool _showTutorial = true;
+  int _tutorialAnimationKey = 0;
 
   @override
   void initState() {
@@ -73,6 +75,7 @@ class _NumberMatchScreenState extends State<NumberMatchScreen> {
   void _onBoxAccepted(int number) async {
     setState(() {
       _matchedNumbers.add(number);
+      _showTutorial = false; // Hide tutorial after first successful match
     });
     await app.playBubblePop();
 
@@ -111,15 +114,20 @@ class _NumberMatchScreenState extends State<NumberMatchScreen> {
                 constraints.maxHeight * 0.4,
               ).clamp(90.0, 240.0).toDouble();
 
-              return Column(
+              return Stack(
                 children: [
-                  const Spacer(flex: 2),
-                  // Top: number boxes (drop targets)
-                  _buildBoxesRow(boxSize),
-                  const Spacer(flex: 3),
-                  // Bottom: dice groups (draggables)
-                  _buildGroupsWrap(groupSize),
-                  const Spacer(flex: 2),
+                  Column(
+                    children: [
+                      const Spacer(flex: 2),
+                      // Top: number boxes (drop targets)
+                      _buildBoxesRow(boxSize),
+                      const Spacer(flex: 3),
+                      // Bottom: dice groups (draggables)
+                      _buildGroupsWrap(groupSize),
+                      const Spacer(flex: 2),
+                    ],
+                  ),
+                  if (_showTutorial) _buildTutorialHand(constraints, boxSize),
                 ],
               );
             },
@@ -297,6 +305,60 @@ class _NumberMatchScreenState extends State<NumberMatchScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildTutorialHand(BoxConstraints constraints, double boxSize) {
+    // The correct number is _roundGroups[0]
+    final correctNumber = _roundGroups[0];
+    final correctIndex = _roundNumbers.indexOf(correctNumber);
+    if (correctIndex == -1) return const SizedBox.shrink();
+
+    return TweenAnimationBuilder<double>(
+      key: ValueKey(_tutorialAnimationKey),
+      tween: Tween<double>(begin: 0.0, end: 1.0),
+      duration: const Duration(milliseconds: 2000),
+      curve: Curves.easeInOut,
+      onEnd: () async {
+        // Wait 0.5 seconds before repeating
+        await Future.delayed(const Duration(milliseconds: 500));
+        if (mounted && _showTutorial) {
+          setState(() {
+            _tutorialAnimationKey++; // Change key to force rebuild
+          });
+        }
+      },
+      builder: (context, t, child) {
+        // Calculate positions
+        final bottomY = constraints.maxHeight * 0.65; // Bottom groups position
+        final topY = constraints.maxHeight * 0.25; // Top boxes position
+        final centerX = constraints.maxWidth / 2;
+
+        // Target box position (centered, 2 boxes with spacing)
+        final targetX = centerX + ((correctIndex - 0.5) * (boxSize + 12));
+
+        // Animate from bottom to top
+        final currentY = bottomY - (bottomY - topY) * t;
+        final currentX = centerX + (targetX - centerX) * t;
+
+        // Hand rotation
+        final rotation = t < 0.5 ? -0.3 * t : -0.3 * (1 - t);
+
+        return Positioned(
+          left: currentX - 60,
+          top: currentY - 60,
+          child: IgnorePointer(
+            child: Transform.rotate(
+              angle: rotation,
+              child: Icon(
+                Icons.touch_app,
+                color: Color(0xFF4CAF50),
+                size: 120,
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
