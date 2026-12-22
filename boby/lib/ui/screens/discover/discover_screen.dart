@@ -31,7 +31,7 @@ class _DiscoverScreenState extends State<DiscoverScreen> {
     _DiscoverAnimal('assets/images/leters_game/gato.jpeg', 'Cat'),
     _DiscoverAnimal('assets/images/leters_game/hormiga.jpeg', 'Ant'),
     _DiscoverAnimal('assets/images/leters_game/iguana.jpeg', 'Iguana'),
-    _DiscoverAnimal('assets/images/leters_game/jiaraf.jpeg', 'Giraffe'),
+    _DiscoverAnimal('assets/images/leters_game/jirafa.jpeg', 'Giraffe'),
     _DiscoverAnimal('assets/images/leters_game/koala.jpeg', 'Koala'),
     _DiscoverAnimal('assets/images/leters_game/leon.jpeg', 'Lion'),
     _DiscoverAnimal('assets/images/leters_game/mono.jpeg', 'Monkey'),
@@ -504,41 +504,51 @@ class _MistPainter extends CustomPainter {
       canvas.drawCircle(Offset(dx, dy), r, dropPaint);
     }
 
-    // Soft feathered clear eraser for wiped strokes
-    final softClearPaint = Paint()
-      ..blendMode = BlendMode.clear
+    // Soft feathered eraser mask composited via dstOut on its own layer.
+    // Using BlendMode.clear directly with MaskFilter.blur produces hard square
+    // bounding-box artifacts on Impeller (and clear ignores blur alpha).
+    canvas.saveLayer(rect, Paint()..blendMode = BlendMode.dstOut);
+
+    final softMaskPaint = Paint()
+      ..color = Colors.white
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
       ..strokeWidth = brushRadius * 2.0
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
 
-    final coreClearPaint = Paint()
-      ..blendMode = BlendMode.clear
+    final coreMaskPaint = Paint()
+      ..color = Colors.white
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round
       ..strokeWidth = brushRadius * 1.6;
 
-    final dotClearPaint = Paint()
-      ..blendMode = BlendMode.clear
+    final dotSoftMaskPaint = Paint()
+      ..color = Colors.white
       ..style = PaintingStyle.fill
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
+
+    final dotCoreMaskPaint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.fill;
 
     for (final stroke in strokes) {
       if (stroke.isEmpty) continue;
       if (stroke.length == 1) {
-        canvas.drawCircle(stroke.first, brushRadius, dotClearPaint);
+        canvas.drawCircle(stroke.first, brushRadius, dotSoftMaskPaint);
+        canvas.drawCircle(stroke.first, brushRadius * 0.8, dotCoreMaskPaint);
       } else {
         final path = Path()..moveTo(stroke.first.dx, stroke.first.dy);
         for (int i = 1; i < stroke.length; i++) {
           path.lineTo(stroke[i].dx, stroke[i].dy);
         }
-        canvas.drawPath(path, softClearPaint);
-        canvas.drawPath(path, coreClearPaint);
+        canvas.drawPath(path, softMaskPaint);
+        canvas.drawPath(path, coreMaskPaint);
       }
     }
 
+    canvas.restore();
     canvas.restore();
   }
 
