@@ -47,6 +47,8 @@ class _ShadowScreenState extends State<ShadowScreen> {
   String _targetImage = '';
   final Set<int> _matchedIndices = {};
   int? _wrongIndex;
+  bool _showTutorial = true;
+  int _tutorialAnimationKey = 0;
 
   @override
   void initState() {
@@ -70,6 +72,7 @@ class _ShadowScreenState extends State<ShadowScreen> {
     if (_shadowImages[index] == _targetImage) {
       setState(() {
         _matchedIndices.add(index);
+        _showTutorial = false; // Hide tutorial after first successful match
       });
       await app.playBubblePop();
       _onRoundComplete();
@@ -110,15 +113,20 @@ class _ShadowScreenState extends State<ShadowScreen> {
                 constraints.maxHeight * 0.3,
               ).clamp(80.0, 140.0).toDouble();
 
-              return Column(
+              return Stack(
                 children: [
-                  const Spacer(flex: 2),
-                  // Top: shadow drop targets
-                  _buildShadowsRow(shadowSize),
-                  const Spacer(flex: 3),
-                  // Bottom: draggable image (same size as shadows)
-                  _buildDraggableTarget(shadowSize),
-                  const Spacer(flex: 2),
+                  Column(
+                    children: [
+                      const Spacer(flex: 2),
+                      // Top: shadow drop targets
+                      _buildShadowsRow(shadowSize),
+                      const Spacer(flex: 3),
+                      // Bottom: draggable image (same size as shadows)
+                      _buildDraggableTarget(shadowSize),
+                      const Spacer(flex: 2),
+                    ],
+                  ),
+                  if (_showTutorial) _buildTutorialHand(constraints, shadowSize),
                 ],
               );
             },
@@ -250,6 +258,59 @@ class _ShadowScreenState extends State<ShadowScreen> {
         height: size * 0.8,
         fit: BoxFit.contain,
       ),
+    );
+  }
+
+  Widget _buildTutorialHand(BoxConstraints constraints, double shadowSize) {
+    // Find the index of the correct shadow
+    final correctIndex = _shadowImages.indexOf(_targetImage);
+    if (correctIndex == -1) return const SizedBox.shrink();
+
+    return TweenAnimationBuilder<double>(
+      key: ValueKey(_tutorialAnimationKey),
+      tween: Tween<double>(begin: 0.0, end: 1.0),
+      duration: const Duration(milliseconds: 2000),
+      curve: Curves.easeInOut,
+      onEnd: () async {
+        // Wait 0.5 seconds before repeating
+        await Future.delayed(const Duration(milliseconds: 500));
+        if (mounted && _showTutorial) {
+          setState(() {
+            _tutorialAnimationKey++; // Change key to force rebuild
+          });
+        }
+      },
+      builder: (context, t, child) {
+        // Calculate positions
+        final bottomY = constraints.maxHeight * 0.65; // Bottom image position
+        final topY = constraints.maxHeight * 0.25; // Top shadows position
+        final centerX = constraints.maxWidth / 2;
+
+        // Target shadow position (centered)
+        final targetX = centerX + ((correctIndex - 1) * (shadowSize + 12));
+
+        // Animate from bottom to top
+        final currentY = bottomY - (bottomY - topY) * t;
+        final currentX = centerX + (targetX - centerX) * t;
+
+        // Hand rotation
+        final rotation = t < 0.5 ? -0.3 * t : -0.3 * (1 - t);
+
+        return Positioned(
+          left: currentX - 60,
+          top: currentY - 60,
+          child: IgnorePointer(
+            child: Transform.rotate(
+              angle: rotation,
+              child: Icon(
+                Icons.touch_app,
+                color: Color(0xFF4CAF50),
+                size: 120,
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
