@@ -16,17 +16,26 @@ class DailyReportService {
 
   static Future<void> checkAndSendDailyReport() async {
     try {
-      // 1. Get Parent Profile
+      // 1. Get Parent Profile (treat empty strings as missing so Settings values are used)
       final profile = StorageService.instance.getChildProfile();
-      final parentEmail = profile?['parentEmail'] ?? StorageService.instance.getParentEmail();
-      final childName = profile?['childName'] ?? StorageService.instance.getChildName();
+      final profileEmail = profile?['parentEmail']?.trim();
+      final settingsEmail = StorageService.instance.getParentEmail()?.trim();
+      final parentEmail = (profileEmail != null && profileEmail.isNotEmpty)
+          ? profileEmail
+          : settingsEmail;
 
-      if (parentEmail == null || parentEmail.trim().isEmpty) {
+      final profileChildName = profile?['childName']?.trim();
+      final settingsChildName = StorageService.instance.getChildName()?.trim();
+      final childName = (profileChildName != null && profileChildName.isNotEmpty)
+          ? profileChildName
+          : settingsChildName;
+
+      if (parentEmail == null || parentEmail.isEmpty) {
         debugPrint('[DailyReportService] No parent email set. Skipping report.');
         return;
       }
 
-      final cleanChildName = (childName != null && childName.trim().isNotEmpty) ? childName.trim() : 'El niño';
+      final cleanChildName = (childName != null && childName.isNotEmpty) ? childName : 'El niño';
 
       // 2. Check if already sent today
       final today = DateTime.now();

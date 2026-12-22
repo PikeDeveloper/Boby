@@ -23,15 +23,9 @@ class DefaultFirebaseOptions {
           'you can reconfigure this by running the FlutterFire CLI again.',
         );
       case TargetPlatform.iOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for ios - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return ios;
       case TargetPlatform.macOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for macos - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return macos;
       case TargetPlatform.windows:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for windows - '
@@ -57,5 +51,23 @@ class DefaultFirebaseOptions {
     storageBucket: 'boby-english.firebasestorage.app',
     authDomain: 'boby-english.firebaseapp.com',
     measurementId: 'G-RVHR5M5JVP',
+  );
+
+  static const FirebaseOptions ios = FirebaseOptions(
+    apiKey: 'AIzaSyAtwrvnFvSZfF6DNKn7EG0p4M8jNRreRIQ',
+    appId: '1:862442070396:ios:5fd6a55a88fc7ee9fb44f9',
+    messagingSenderId: '862442070396',
+    projectId: 'boby-english',
+    storageBucket: 'boby-english.firebasestorage.app',
+    iosBundleId: 'com.cabelloenrique.boby',
+  );
+
+  static const FirebaseOptions macos = FirebaseOptions(
+    apiKey: 'AIzaSyAtwrvnFvSZfF6DNKn7EG0p4M8jNRreRIQ',
+    appId: '1:862442070396:ios:5fd6a55a88fc7ee9fb44f9',
+    messagingSenderId: '862442070396',
+    projectId: 'boby-english',
+    storageBucket: 'boby-english.firebasestorage.app',
+    iosBundleId: 'com.cabelloenrique.boby',
   );
 }

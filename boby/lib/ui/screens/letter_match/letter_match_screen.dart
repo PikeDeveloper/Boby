@@ -233,7 +233,15 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
                       const Spacer(flex: 2),
                     ],
                   ),
-                  if (_showTutorial) _buildTutorialHand(constraints, cardWidth, cardHeight, cardSpacing, isWide),
+                  if (_showTutorial)
+                    _buildTutorialHand(
+                      constraints,
+                      cardWidth,
+                      cardHeight,
+                      cardSpacing,
+                      letterSize,
+                      isWide,
+                    ),
                 ],
               );
             },
@@ -498,6 +506,7 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
     double cardWidth,
     double cardHeight,
     double cardSpacing,
+    double letterSize,
     bool isWide,
   ) {
     // Find the index of the card that matches the current letter
@@ -519,35 +528,46 @@ class _LetterMatchScreenState extends State<LetterMatchScreen> {
         }
       },
       builder: (context, t, child) {
-        // Calculate positions
-        final bottomY = constraints.maxHeight * 0.8; // Bottom letter position
-        final topY = constraints.maxHeight * 0.25; // Top cards position
+        // Compute exact layout positions matching the Column + Spacer(2, 3, 2)
+        final cardsAreaHeight =
+            isWide ? cardHeight : (cardHeight * 2 + cardSpacing);
+        final freeSpace =
+            (constraints.maxHeight - cardsAreaHeight - letterSize)
+                .clamp(0.0, double.infinity);
+        final cardsTop = freeSpace * (2 / 7);
+        final letterTop = cardsTop + cardsAreaHeight + freeSpace * (3 / 7);
+
+        final bottomY = letterTop + letterSize / 2;
         final centerX = constraints.maxWidth / 2;
 
-        // Target card position
-        double targetX;
+        // Target card center position
+        final double targetX;
+        final double targetY;
         if (isWide) {
           targetX = centerX + ((correctIndex - 1.5) * (cardWidth + cardSpacing));
+          targetY = cardsTop + cardHeight / 2;
         } else {
-          // 2x2 grid
+          // 2x2 grid: account for both column and row
           final col = correctIndex % 2;
+          final row = correctIndex ~/ 2;
           targetX = centerX + ((col - 0.5) * (cardWidth + cardSpacing));
+          targetY = cardsTop + row * (cardHeight + cardSpacing) + cardHeight / 2;
         }
 
-        // Animate from letter position (centerX) to target card
-        final currentY = bottomY - (bottomY - topY) * t;
+        // Animate from letter center to target card center
+        final currentY = bottomY - (bottomY - targetY) * t;
         final currentX = centerX + (targetX - centerX) * t;
 
         // Hand rotation
         final rotation = t < 0.5 ? -0.3 * t : -0.3 * (1 - t);
 
         return Positioned(
-          left: currentX - 60,
-          top: currentY - 60,
+          left: currentX - 50,
+          top: currentY - 17,
           child: IgnorePointer(
             child: Transform.rotate(
               angle: rotation,
-              child: Icon(
+              child: const Icon(
                 Icons.touch_app,
                 color: Color(0xFF4CAF50),
                 size: 120,

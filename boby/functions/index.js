@@ -5,11 +5,19 @@ const sgMail = require('@sendgrid/mail');
 admin.initializeApp();
 const db = admin.firestore();
 
-// Configura SendGrid (necesitas establecer la API key en Firebase Console)
-// Configuración: Runtime config variables > sendgrid_api_key
-const SENDGRID_API_KEY = (functions.config().sendgrid && functions.config().sendgrid.api_key) || process.env.SENDGRID_API_KEY;
-const SENDER_EMAIL = (functions.config().sendgrid && functions.config().sendgrid.from_email) || process.env.SENDER_EMAIL || 'cabelloenrique.rcl@gmail.com';
-sgMail.setApiKey(SENDGRID_API_KEY);
+// Configura SendGrid (usa functions/.env o Runtime config variables)
+const sendgridConfig = (typeof functions.config === 'function' && functions.config().sendgrid) || {};
+const SENDGRID_API_KEY = sendgridConfig.api_key || process.env.SENDGRID_API_KEY;
+const SENDER_EMAIL = sendgridConfig.from_email || process.env.SENDER_EMAIL || 'cabelloenrique.rcl@gmail.com';
+if (SENDGRID_API_KEY) {
+  sgMail.setApiKey(SENDGRID_API_KEY);
+}
+
+function ensureSendGridConfigured() {
+  if (!SENDGRID_API_KEY) {
+    throw new Error('SENDGRID_API_KEY is not configured');
+  }
+}
 
 // Función programada que se ejecuta diariamente a las 8 PM
 exports.sendDailyStatsEmail = functions.pubsub.schedule('0 20 * * *')
@@ -164,6 +172,7 @@ async function sendStatsEmail(parentEmail, parentName, childrenStats, date) {
   };
   
   try {
+    ensureSendGridConfigured();
     await sgMail.send(emailContent);
     console.log(`Email enviado exitosamente a ${parentEmail}`);
   } catch (error) {
@@ -309,6 +318,7 @@ async function sendWelcomeEmailProcess(parentEmail, childName) {
   };
   
   try {
+    ensureSendGridConfigured();
     await sgMail.send(emailContent);
     console.log(`Welcome email sent successfully to ${parentEmail}`);
   } catch (error) {
@@ -392,6 +402,7 @@ async function sendAchievementEmailProcess(parentEmail, childName, achievementDe
   };
   
   try {
+    ensureSendGridConfigured();
     await sgMail.send(emailContent);
     console.log(`Achievement email sent successfully to ${parentEmail}`);
   } catch (error) {
@@ -599,6 +610,7 @@ async function sendDailyReportEmail(parentEmail, childName, stats, newMilestones
   };
 
   try {
+    ensureSendGridConfigured();
     await sgMail.send(emailContent);
     console.log(`Daily report email sent successfully to ${parentEmail}`);
   } catch (error) {

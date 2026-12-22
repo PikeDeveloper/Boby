@@ -5,7 +5,7 @@ import 'package:boby/ui/screens/setting_screen/widgets/bonus_setting.dart';
 import 'package:boby/ui/screens/setting_screen/widgets/memory_settings.dart';
 import 'package:boby/ui/screens/setting_screen/widgets/more_apps.dart';
 import 'package:boby/ui/screens/setting_screen/widgets/scramble_setting.dart';
-import 'package:boby/ui/screens/setting_screen/widgets/parent_email.dart';
+// import 'package:boby/ui/screens/setting_screen/widgets/parent_email.dart';
 import 'package:boby/ui/screens/setting_screen/widgets/share_qr.dart';
 import 'package:flutter/material.dart';
 
@@ -96,6 +96,7 @@ class SettingScreen extends StatelessWidget {
 
             const SizedBox(height: 18),
 
+            /* Temporarily disabled until SendGrid & Cloud Functions are deployed
             FadeInUp(delay: const Duration(milliseconds: 500), child: _buildSection(
               title: "Parent Email",
               icon: Icons.email_rounded,
@@ -176,6 +177,7 @@ class SettingScreen extends StatelessWidget {
             )),
 
             const SizedBox(height: 18),
+            */
 
             FadeInUp(delay: const Duration(milliseconds: 600), child: _buildSection(
               title: "Bonus Games",

@@ -27,20 +27,9 @@ class FirebaseService {
 
   Future<void> _initializeInternal() async {
     try {
-      // Para web, usar las opciones de Firebase para boby-english
-      if (kIsWeb) {
+      if (kIsWeb || Platform.isMacOS || Platform.isIOS) {
         await Firebase.initializeApp(
-          options: DefaultFirebaseOptions.web,
-        );
-      } else if (Platform.isMacOS || Platform.isIOS) {
-        await Firebase.initializeApp(
-          options: const FirebaseOptions(
-            apiKey: 'AIzaSyBs_xKAKdBWmT6Tn0lDFT5AbW4oXKWCgvM',
-            appId: '1:673016140281:ios:407d2061369a086d126d28',
-            messagingSenderId: '673016140281',
-            projectId: 'boby-ingles',
-            storageBucket: 'boby-ingles.firebasestorage.app',
-          ),
+          options: DefaultFirebaseOptions.currentPlatform,
         );
       } else {
         await Firebase.initializeApp();

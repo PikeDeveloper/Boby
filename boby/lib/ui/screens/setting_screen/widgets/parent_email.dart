@@ -88,10 +88,10 @@ class _ParentEmailState extends State<ParentEmail> {
           print('Error saving parent info to Firestore: $e');
         }
         
-        // Send welcome email
+        // Queue welcome email
         try {
           await FirebaseService().sendWelcomeEmail(email, name);
-          _showSuccessSnackBar('Data saved! Welcome email sent to your parent.');
+          _showSuccessSnackBar('Data saved! Welcome email queued for delivery.');
         } catch (e) {
           print('Error sending welcome email: $e');
           _showErrorSnackBar('Error sending welcome email: $e');
